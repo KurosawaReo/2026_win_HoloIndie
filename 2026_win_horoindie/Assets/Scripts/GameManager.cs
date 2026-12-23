@@ -16,15 +16,13 @@ public class GameManager : MonoBehaviour
 	[SerializeField] private Transform endCameraPoint;  //終了演出のカメラの位置と向き.
 	[SerializeField] private GameObject gameUI;            //終了時に隠すUI.
 	[SerializeField] private MonoBehaviour[] stopScripts;  //終了時に止めるスクリプト.
+	[SerializeField] private TransitionEffect transition;  //リザルトへ移る前の演出.
 
 	[Header("- param -")]
 	[SerializeField] private string bgmName = "game_bgm";  //ゲーム中の曲.
 	[SerializeField] private string resultScene = "Result"; //移動先のシーン名.
 	[SerializeField] private float cameraMoveTime = 2.0f;  //カメラ移動の秒数.
 	[SerializeField] private float waitTime = 1.0f;        //移動後の余韻.
-
-	[Header("- event -")]
-	[SerializeField] private UnityEvent onFinish; //追加の演出を登録する.
 
 	private void Start()
 	{
@@ -40,9 +38,9 @@ public class GameManager : MonoBehaviour
 		yield return new WaitWhile(() => SoundManager.Instance.IsBgmPlaying || !Application.isFocused); //別画面にした時の誤判定対策.
 
 		StopGame();
-		onFinish.Invoke();
 		yield return MoveCamera();
 		yield return new WaitForSeconds(waitTime);
+		if (transition != null) yield return transition.Play(); //空欄なら演出なし.
 		SceneManager.LoadScene(resultScene);
 	}
 
