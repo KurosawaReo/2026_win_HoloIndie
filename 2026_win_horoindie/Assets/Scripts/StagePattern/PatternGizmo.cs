@@ -18,6 +18,11 @@ public class PatternGizmo : MonoBehaviour
     [Tooltip("始まりから終わりまでの長さ")]
     [SerializeField] private float length = 20f;
 
+    /// <summary>
+    /// パターンの長さ.
+    /// </summary>
+    public float Length => length;
+
 #if UNITY_EDITOR
     private void OnDrawGizmos()
     {

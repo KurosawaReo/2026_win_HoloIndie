@@ -16,17 +16,34 @@ public class Planet : MonoBehaviour
 
 	[Header("- param -")]
 	[SerializeField] private float moveSpeed = 15.0f; //道を進む速さ.
+	[SerializeField] private float knockSpeed = 10.0f;    //はじかれた直後に下がる速さ.
+	[SerializeField] private float recoverPower = 40.0f; //元の速さに戻る勢い.
 
 	private float groundRadius; //回転の中心から地面までの距離.
+	private float speed;        //今の速さ(マイナスは後退).
+
+	/// <summary>
+	/// 開始から回った角度(後退した分は減る).
+	/// </summary>
+	public float Angle { get; private set; }
 
 	private void Start()
 	{
+		speed = moveSpeed;
 		MeasureGround();
 	}
 
 	private void Update()
 	{
 		Advance();
+	}
+
+	/// <summary>
+	/// 少し後ろに下がらせる.
+	/// </summary>
+	public void KnockBack()
+	{
+		speed = -knockSpeed;
 	}
 
 	/// <summary>
@@ -43,9 +60,13 @@ public class Planet : MonoBehaviour
 	/// </summary>
 	private void Advance()
 	{
-		float distance = moveSpeed * Time.deltaTime;
+		speed = Mathf.MoveTowards(speed, moveSpeed, recoverPower * Time.deltaTime);
+		float distance = speed * Time.deltaTime;
 
-		transform.Rotate(ROLL_AXIS, -distance / groundRadius * Mathf.Rad2Deg, Space.World);
+		float angle = distance / groundRadius * Mathf.Rad2Deg;
+
+		Angle += angle;
+		transform.Rotate(ROLL_AXIS, -angle, Space.World);
 		ball.Roll(distance);
 	}
 }

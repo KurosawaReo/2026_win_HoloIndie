@@ -51,6 +51,8 @@ MonoBehaviour:
   moveRange: 4
   tiltAngle: 30
   turnSpeed: 180
+  pushSpeed: 8
+  pushDamping: 30
 --- !u!1 &6795140272975564348
 GameObject:
   m_ObjectHideFlags: 0
@@ -141,6 +143,10 @@ PrefabInstance:
     - target: {fileID: 4908121707395337751, guid: 276ef7f1165074747b35503975ee76e1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9074499056494007197, guid: 276ef7f1165074747b35503975ee76e1, type: 3}
+      propertyPath: m_Name
+      value: holo_ball
       objectReference: {fileID: 0}
     - target: {fileID: 9127317028801067844, guid: 276ef7f1165074747b35503975ee76e1, type: 3}
       propertyPath: m_Name

@@ -1,10 +1,11 @@
 /*
     - PatternSpawner.cs -
-    平らに作った配置パターンを、惑星の表面に巻き付けて出す.
+    配置パターンを惑星の表面に巻き付けて、途切れず出し続ける.
 */
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -20,12 +21,58 @@ public class PatternSpawner : MonoBehaviour
     [Header("- setting -\n位置の調整用")]
     [Tooltip("惑星の中心から表面までの距離")]
     [SerializeField] private float radius = 40f;
-    [Tooltip("出し始める角度(0が大玉の位置)")]
+    [Tooltip("最初のパターンを置く角度(0が大玉の位置)")]
     [SerializeField] private float startAngle = 20f;
+    [Tooltip("次のパターンを出す角度(見えない奥にする)")]
+    [SerializeField] private float spawnAngle = 90f;
+    [Tooltip("通り過ぎて消すまでの角度")]
+    [SerializeField] private float removeAngle = 90f;
+
+    private const float DefaultLength = 20f; //PatternGizmoが無い時の長さ.
+
+    private Planet rollingPlanet;
+    private float nextAngle; //次を置く角度(回転前の基準).
+
+    //出した物と、パターンの終わりの角度.
+    private readonly Queue<(float endAngle, List<GameObject> objects)> spawned = new();
 
     private void Start()
     {
-        Spawn(patterns[Random.Range(0, patterns.Length)]);
+        rollingPlanet = planet.GetComponentInParent<Planet>();
+        nextAngle = startAngle;
+    }
+
+    private void Update()
+    {
+        SpawnAhead();
+        RemovePassed();
+    }
+
+    /// <summary>
+    /// 前が空いた分だけ、抽選して出す.
+    /// </summary>
+    private void SpawnAhead()
+    {
+        if (patterns.Length == 0) return;
+
+        while (nextAngle - rollingPlanet.Angle <= spawnAngle)
+        {
+            Spawn(patterns[Random.Range(0, patterns.Length)]);
+        }
+    }
+
+    /// <summary>
+    /// 通り過ぎたパターンを消す.
+    /// </summary>
+    private void RemovePassed()
+    {
+        while (spawned.Count > 0 && spawned.Peek().endAngle - rollingPlanet.Angle < -removeAngle)
+        {
+            foreach (GameObject target in spawned.Dequeue().objects)
+            {
+                Destroy(target);
+            }
+        }
     }
 
     /// <summary>
@@ -33,14 +80,30 @@ public class PatternSpawner : MonoBehaviour
     /// </summary>
     private void Spawn(GameObject pattern)
     {
+        float baseAngle = nextAngle - rollingPlanet.Angle; //今の惑星から見た角度.
+        List<GameObject> objects = new();
+
         foreach (Transform child in pattern.transform)
         {
             Vector3 flat = child.localPosition; //X:左右, Y:高さ, Z:奥行き.
-            float angle = startAngle + flat.z / radius * Mathf.Rad2Deg; //奥行きを角度に変換.
-            Quaternion rotation = Quaternion.AngleAxis(angle, Vector3.right);
+            Quaternion rotation = Quaternion.AngleAxis(baseAngle + ToAngle(flat.z), Vector3.right);
             Vector3 position = planet.position + rotation * Vector3.up * (radius + flat.y) + Vector3.right * flat.x;
-            Instantiate(child.gameObject, position, rotation * child.localRotation).transform.SetParent(planet); //惑星と一緒に回す.
+            GameObject target = Instantiate(child.gameObject, position, rotation * child.localRotation);
+            target.transform.SetParent(planet); //惑星と一緒に回す.
+            objects.Add(target);
         }
+
+        float length = pattern.TryGetComponent(out PatternGizmo gizmo) ? gizmo.Length : DefaultLength;
+        nextAngle += ToAngle(Mathf.Max(length, 1f)); //長さ0の無限ループ対策.
+        spawned.Enqueue((nextAngle, objects));
+    }
+
+    /// <summary>
+    /// 表面の距離を角度に変換する.
+    /// </summary>
+    private float ToAngle(float distance)
+    {
+        return distance / radius * Mathf.Rad2Deg;
     }
 
 #if UNITY_EDITOR

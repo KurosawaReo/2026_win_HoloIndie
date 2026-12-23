@@ -1804,6 +1804,10 @@ PrefabInstance:
       propertyPath: ball
       value: 
       objectReference: {fileID: 75350751}
+    - target: {fileID: 5917870894923827612, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: moveSpeed
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 8109846398815429453, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1

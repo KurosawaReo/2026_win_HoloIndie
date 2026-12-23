@@ -18,10 +18,13 @@ public class Player : MonoBehaviour
 	[SerializeField] private float moveRange = 4.0f; //初期位置から左右に動ける幅.
 	[SerializeField] private float tiltAngle = 30.0f;  //左右移動中に傾ける角度.
 	[SerializeField] private float turnSpeed = 180.0f; //向きが変わる速さ(度/秒).
+	[SerializeField] private float pushSpeed = 8.0f;    //当たった時に横へはじかれる速さ.
+	[SerializeField] private float pushDamping = 30.0f; //はじかれた勢いが弱まる強さ.
 
 	private float sidePosition; //初期位置からのずれ.
 	private Vector3 startPosition; //シーンに置いた位置.
 	private float heading; //今の左右の向き.
+	private float pushVelocity; //はじかれた勢い.
 	private InputAction moveAction; //移動の入力.
 
 	private void Start()
@@ -36,12 +39,22 @@ public class Player : MonoBehaviour
 	}
 
 	/// <summary>
+	/// 当たった物の反対側へはじく.
+	/// </summary>
+	public void KnockBack(float hitX)
+	{
+		float side = ball.transform.position.x < hitX ? -1.0f : 1.0f;
+		pushVelocity = side * pushSpeed;
+	}
+
+	/// <summary>
 	/// 入力で左右に動かし、実際に動いた向きを返す(左:-1, 右:1).
 	/// </summary>
 	private float Move()
 	{
 		float previous = sidePosition; //動く前の位置(傾きの判定用).
-		sidePosition += InputSide() * sideSpeed * Time.deltaTime; //PC性能で速さが変わらないようにする.
+		sidePosition += (InputSide() * sideSpeed + pushVelocity) * Time.deltaTime; //PC性能で速さが変わらないようにする.
+		pushVelocity = Mathf.MoveTowards(pushVelocity, 0.0f, pushDamping * Time.deltaTime);
 		sidePosition = Mathf.Clamp(sidePosition, -moveRange, moveRange); //道からはみ出さない.
 		transform.position = startPosition + Vector3.right * sidePosition; //実際に大玉を動かす.
 
