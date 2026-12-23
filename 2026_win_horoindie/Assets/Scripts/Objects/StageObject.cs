@@ -29,6 +29,17 @@ public class StageObject : MonoBehaviour
 	[SerializeField] private float restoreTime = 3.0f; //障害物の判定が戻る秒数.
 
 	private Collider hitArea;
+	private Planet planet;
+	private Player player;
+
+	/// <summary>
+	/// 生成した側から、はじく相手を受け取る.
+	/// </summary>
+	public void Setup(Planet targetPlanet, Player targetPlayer)
+	{
+		planet = targetPlanet;
+		player = targetPlayer;
+	}
 
 	private void Start()
 	{
@@ -40,18 +51,18 @@ public class StageObject : MonoBehaviour
 	{
 		if (other.GetComponentInParent<Ball>() == null) return;
 
-		OnHit(other);
+		OnHit();
 	}
 
 	/// <summary>
 	/// 種類ごとの反応をする.
 	/// </summary>
-	private void OnHit(Collider other)
+	private void OnHit()
 	{
 		switch (type)
 		{
 			case StageObjectType.Obstacle:
-				KnockBack(other);
+				KnockBack();
 				StartCoroutine(PauseHit());
 				break;
 			case StageObjectType.Item:
@@ -66,11 +77,8 @@ public class StageObject : MonoBehaviour
 	/// <summary>
 	/// 大玉を後ろと横へはじく.
 	/// </summary>
-	private void KnockBack(Collider other)
+	private void KnockBack()
 	{
-		Planet planet = GetComponentInParent<Planet>(); //出現物は惑星の子.
-		Player player = other.GetComponentInParent<Player>();
-
 		if (planet != null) planet.KnockBack();
 		if (player != null) player.KnockBack(transform.position.x);
 	}

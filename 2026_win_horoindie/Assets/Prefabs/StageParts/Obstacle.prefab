@@ -127,6 +127,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageObject
   model: {fileID: 0}
   type: 0
-  score: 100
+  score: 0
   seName: 
-  restoreTime: 3
+  restoreTime: 0

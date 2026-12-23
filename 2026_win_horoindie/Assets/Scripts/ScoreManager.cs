@@ -3,6 +3,8 @@
 	スコアを覚えて、リザルトシーンへ引き継ぐ。
 */
 
+using System;
+
 /// <summary>
 /// スコア管理クラス.
 /// </summary>
@@ -21,6 +23,11 @@ public static class ScoreManager
 	public static string ScoreText => Score.ToString("D5");
 
 	/// <summary>
+	/// スコアが変わった時の通知.
+	/// </summary>
+	public static event Action Changed;
+
+	/// <summary>
 	/// スコアを加える.
 	/// </summary>
 	public static void Add(int point)
@@ -28,6 +35,7 @@ public static class ScoreManager
 		Score += point;
 		if (Score > MAX_SCORE) Score = MAX_SCORE;
 		if (Score < 0) Score = 0; //減点しても0より下げない.
+		Changed?.Invoke();
 	}
 
 	/// <summary>
@@ -36,5 +44,6 @@ public static class ScoreManager
 	public static void Reset()
 	{
 		Score = 0;
+		Changed?.Invoke();
 	}
 }

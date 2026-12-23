@@ -11,7 +11,7 @@ public class Planet : MonoBehaviour
 {
 	public static readonly Vector3 ROLL_AXIS = Vector3.right; //大玉が前に転がる軸.
 
-	[Header("- object -")]
+	[Header("- dependency -")]
 	[SerializeField] private Ball ball; //中心で転がす大玉.
 
 	[Header("- param -")]

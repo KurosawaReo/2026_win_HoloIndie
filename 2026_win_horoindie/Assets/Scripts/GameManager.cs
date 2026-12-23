@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class GameManager : MonoBehaviour
 {
-	[Header("- object -")]
+	[Header("- dependency -")]
 	[SerializeField] private Transform endCameraPoint;  //終了演出のカメラの位置と向き.
 	[SerializeField] private GameObject gameUI;            //終了時に隠すUI.
 	[SerializeField] private MonoBehaviour[] stopScripts;  //終了時に止めるスクリプト.
@@ -26,6 +26,7 @@ public class GameManager : MonoBehaviour
 
 	private void Start()
 	{
+		ScoreManager.Reset();
 		StartCoroutine(PlayGame());
 	}
 

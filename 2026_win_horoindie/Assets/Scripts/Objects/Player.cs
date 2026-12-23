@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class Player : MonoBehaviour
 {
-	[Header("- object -")]
+	[Header("- dependency -")]
 	[SerializeField] private Ball ball; //乗っている大玉.
 
 	[Header("- param -")]

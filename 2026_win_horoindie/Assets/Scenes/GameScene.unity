@@ -1228,13 +1228,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95938e7434551b346857ad690f81722b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternSpawner
-  planet: {fileID: 1618054631}
+  planet: {fileID: 1618054632}
+  player: {fileID: 1871061862}
   patterns:
-  - {fileID: 3417106502831601689, guid: ff0cf879918e2344282646f96f8f969a, type: 3}
-  - {fileID: 3417106502831601689, guid: d040ad4e5ddd64d41a3a3cb363b7267c, type: 3}
-  - {fileID: 3417106502831601689, guid: 50bdf9f91c123b0459229a40ef40a9d3, type: 3}
+  - {fileID: 1603578865537896039, guid: ff0cf879918e2344282646f96f8f969a, type: 3}
+  - {fileID: 1603578865537896039, guid: d040ad4e5ddd64d41a3a3cb363b7267c, type: 3}
+  - {fileID: 1603578865537896039, guid: 50bdf9f91c123b0459229a40ef40a9d3, type: 3}
   radius: 8.5
   startAngle: 20
+  spawnAngle: 90
+  removeAngle: 90
 --- !u!1 &888722387
 GameObject:
   m_ObjectHideFlags: 0
@@ -1246,6 +1249,7 @@ GameObject:
   - component: {fileID: 888722388}
   - component: {fileID: 888722390}
   - component: {fileID: 888722389}
+  - component: {fileID: 888722391}
   m_Layer: 5
   m_Name: TextScore
   m_TagString: Untagged
@@ -1372,6 +1376,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 888722387}
   m_CullTransparentMesh: 1
+--- !u!114 &888722391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 888722387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c241ad0f560a38348a8679fbf5b4d3e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScoreView
+  scoreText: {fileID: 888722389}
 --- !u!1 &954030077
 GameObject:
   m_ObjectHideFlags: 0
@@ -1875,6 +1892,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8109846398815429453, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
   m_PrefabInstance: {fileID: 1618054630}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1618054632 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5917870894923827612, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+  m_PrefabInstance: {fileID: 1618054630}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e60d6edbb21e56418b06927816130fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Planet
 --- !u!1 &1676367925
 GameObject:
   m_ObjectHideFlags: 0
@@ -2149,6 +2177,17 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1871061862 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 981793949624394463, guid: 72033739750c13c44b3e51a97181c84a, type: 3}
+  m_PrefabInstance: {fileID: 347447078469257290}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12f11827ad9645548a3fba2b138df401, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player
 --- !u!1 &1946225614
 GameObject:
   m_ObjectHideFlags: 0
