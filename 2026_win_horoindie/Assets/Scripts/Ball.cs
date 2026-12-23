@@ -1,6 +1,6 @@
 /*
 	- Ball.cs -
-	大玉を進んだ分だけ転がす。
+	大玉を、進む向きに合わせて自然に転がす。
 */
 using UnityEngine;
 
@@ -10,6 +10,10 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class Ball : MonoBehaviour
 {
+	private float rollAngle;          //前に転がった角度.
+	private float heading;            //左右の向き.
+	private Quaternion startRotation; //シーンに置いた向き.
+
 	/// <summary>
 	/// 大玉の半径.
 	/// </summary>
@@ -17,6 +21,7 @@ public class Ball : MonoBehaviour
 
 	private void Start()
 	{
+		startRotation = transform.rotation;
 		SetupBody();
 	}
 
@@ -25,7 +30,27 @@ public class Ball : MonoBehaviour
 	/// </summary>
 	public void Roll(float distance)
 	{
-		transform.Rotate(Planet.ROLL_AXIS, distance / Radius * Mathf.Rad2Deg, Space.World);
+		rollAngle = Mathf.Repeat(rollAngle + distance / Radius * Mathf.Rad2Deg, 360.0f);
+		ApplyRotation();
+	}
+
+	/// <summary>
+	/// 転がる向きを左右に傾ける.
+	/// </summary>
+	public void Turn(float angle)
+	{
+		heading = angle;
+		ApplyRotation();
+	}
+
+	/// <summary>
+	/// 前への回転に、左右の向きを重ねる.
+	/// </summary>
+	private void ApplyRotation()
+	{
+		Quaternion turn = Quaternion.Euler(0.0f, heading, 0.0f);
+		Quaternion roll = Quaternion.AngleAxis(rollAngle, Planet.ROLL_AXIS);
+		transform.rotation = turn * roll * startRotation;
 	}
 
 	/// <summary>
