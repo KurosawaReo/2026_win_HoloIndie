@@ -1,0 +1,49 @@
+/*
+	- Fans.cs -
+	惑星に沿って手前へ迫ってくる障害物。ぶつかった時の反応は、障害物と同じ。
+*/
+using UnityEngine;
+
+/// <summary>
+/// ファンクラス.
+/// </summary>
+public class Fans : Obstacle
+{
+	[Header("- move -")]
+	[SerializeField, Min(0)] private float moveSpeed = 5.0f; //手前へ進む速さ.
+
+	private Planet planet;
+	private Ball ball; //ぶつかる相手.
+
+	public override void Setup(Planet targetPlanet, Player targetPlayer)
+	{
+		base.Setup(targetPlanet, targetPlayer);
+		planet = targetPlanet;
+		ball = FindAnyObjectByType<Ball>();
+	}
+
+	private void Update()
+	{
+		if (planet == null || ball == null) return;
+
+		Advance();
+	}
+
+	/// <summary>
+	/// 惑星の表面に沿って進み、大玉の手前で止まる.
+	/// </summary>
+	private void Advance()
+	{
+		//大玉が前に進んだ場合として調べると、近づいた時のめり込みを防げる.
+		float distance = ball.LimitMove(Vector3.forward, moveSpeed * Time.deltaTime, out Obstacle obstacle);
+		bool isHit = obstacle == this;
+		if (!isHit) distance = moveSpeed * Time.deltaTime; //他の障害物には止められない.
+
+		Vector3 offset = transform.position - planet.transform.position;
+		float radius = Vector3.ProjectOnPlane(offset, Planet.ROLL_AXIS).magnitude;
+		float angle = distance / radius * Mathf.Rad2Deg;
+		transform.RotateAround(planet.transform.position, Planet.ROLL_AXIS, -angle);
+
+		if (isHit) Touch(); //怯みや減点は、障害物の処理に任せる.
+	}
+}
