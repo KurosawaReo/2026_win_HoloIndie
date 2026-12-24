@@ -1,0 +1,15 @@
+newmtl PinkRing
+Kd 1 0.18 0.49
+d 1
+illum 1
+
+newmtl WhiteNote
+Kd 1 0.91 0.97
+d 1
+illum 1
+
+newmtl GlassDisc
+Kd 1 0.3 0.56
+d 0.15
+illum 1
+

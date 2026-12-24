@@ -1,0 +1,4 @@
+PinkRing 354 vertices 544 triangles
+WhiteNote 182 vertices 232 triangles
+GlassDisc 65 vertices 64 triangles
+PASS: deterministic JSON; finite/indexed/nondegenerate triangles; ring and note closed; size 0.5 m x 0.02 m; triangle budget.
