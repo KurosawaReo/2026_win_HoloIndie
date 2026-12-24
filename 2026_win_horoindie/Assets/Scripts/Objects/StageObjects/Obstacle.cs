@@ -22,7 +22,22 @@ public class Obstacle : StageObjectBase
 		player = targetPlayer;
 	}
 
-	protected override bool CanHit => planet == null || !planet.IsKnockedBack; //立ち直るまで当たらない.
+	protected override bool CanHit => false; //触れた通知ではなく, 止められた時に反応する.
+
+	/// <summary>
+	/// 大玉を止めた時の反応(立ち直るまでは止めるだけ).
+	/// </summary>
+	public void Touch()
+	{
+		if (planet != null)
+		{
+			if (planet.IsKnockedBack) return;
+
+			planet.StartStun();
+		}
+
+		Hit();
+	}
 
 	protected override void OnHit()
 	{
@@ -38,7 +53,8 @@ public class Obstacle : StageObjectBase
 		if (planet != null) planet.KnockBack();
 		if (player == null) return;
 
-		player.KnockBack(transform.position.x);
-		if (player.TryGetComponent(out BounceEffect bounce)) bounce.Play();
+		float scale = planet != null ? planet.StunScale : 1.0f;
+		player.KnockBack(transform.position.x, scale);
+		if (player.TryGetComponent(out BounceEffect bounce)) bounce.Play(scale);
 	}
 }

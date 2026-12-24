@@ -23,7 +23,8 @@ public class GameManager : MonoBehaviour
 	[Header("- param -")]
 	[SerializeField] private string bgmName = "game_bgm";  //ゲーム中の曲.
 	[SerializeField] private string resultScene = "Result"; //移動先のシーン名.
-	[SerializeField] private float playTime = 60.0f;       //生成を止めるまでの秒数.
+	[SerializeField] private float playTime = 60.0f;       //終了するまでの秒数.
+	[SerializeField] private float shrinkTime = 0.5f;      //残った物が縮んで消える秒数.
 	[SerializeField] private float cameraSpeed = 60.0f;    //終了時にカメラが走る速さ(度/秒).
 	[SerializeField] private float cameraAccelTime = 1.0f; //最高速になるまでの秒数.
 	[SerializeField] private float uiFadeTime = 0.5f;      //スコア表示が消える秒数.
@@ -32,6 +33,11 @@ public class GameManager : MonoBehaviour
 	[SerializeField] private Key endingKey = Key.P;        //終了演出をすぐ見るキー.
 
 	private bool isEnding; //終了演出中か.
+
+	/// <summary>
+	/// 残った物が縮んで消える秒数.
+	/// </summary>
+	public float ShrinkTime => shrinkTime;
 
 	private void Start()
 	{
@@ -49,27 +55,34 @@ public class GameManager : MonoBehaviour
 	}
 
 	/// <summary>
-	/// 残り時間を飛ばして, 終了演出を始める.
+	/// 残り時間を飛ばして, 終了する.
 	/// </summary>
 	private void SkipToEnding()
 	{
 		StopAllCoroutines(); //時間待ちを止める.
-		spawner.StopSpawn();
-		spawner.Clear();
-		StartCoroutine(PlayEnding());
+		StartCoroutine(FinishGame());
 	}
 #endif
 
 	/// <summary>
-	/// 時間が来たら生成を止め, 出た物が消えてからリザルトへ移る.
+	/// 曲を流し, 時間が来たら終了する.
 	/// </summary>
 	private IEnumerator PlayGame()
 	{
 		SoundManager.Instance.PlayBgm(bgmName, false);
+		spawner.SetEndTime(playTime);
 		yield return new WaitForSeconds(playTime);
+		yield return FinishGame();
+	}
 
+	/// <summary>
+	/// 生成を止め, 残った物を消してから終了演出へ移る.
+	/// </summary>
+	private IEnumerator FinishGame()
+	{
+		isEnding = true;
 		spawner.StopSpawn();
-		yield return new WaitUntil(() => spawner.IsEmpty);
+		yield return spawner.ShrinkAll(shrinkTime);
 		yield return PlayEnding();
 	}
 
@@ -78,7 +91,6 @@ public class GameManager : MonoBehaviour
 	/// </summary>
 	private IEnumerator PlayEnding()
 	{
-		isEnding = true;
 		player.CanControl = false; //操作を切ると, 中央へなめらかに戻る.
 		StartCoroutine(RushCamera()); //白くなる間も走らせる.
 		StartCoroutine(FadeOutScore());

@@ -1,6 +1,6 @@
 /*
 	- TransitionFade.cs -
-	画面を指定の色で覆って、次のシーンへ自然につなぐ。
+	画面を指定の色で覆ったり明けたりして、シーンを自然につなぐ。
 */
 using System.Collections;
 using UnityEngine;
@@ -14,6 +14,19 @@ public class TransitionFade : TransitionEffect
 	[Header("- param -")]
 	[SerializeField] private Color fadeColor = Color.white; //覆う色.
 	[SerializeField] private float fadeTime = 1.0f;         //覆いきるまでの秒数.
+	[SerializeField] private bool isFadeInOnStart = true;    //シーンの始めに明けるか.
+	[SerializeField] private float fadeInTime = 0.6f;       //明けきるまでの秒数.
+
+	private IEnumerator Start()
+	{
+		if (!isFadeInOnStart) yield break;
+
+		CanvasGroup group = CreateScreen();
+		group.alpha = 1.0f;
+		yield return null; //読み込み直後の時間の飛びを避ける.
+		yield return Fade(group, 1.0f, 0.0f, fadeInTime);
+		Destroy(group.gameObject);
+	}
 
 	/// <summary>
 	/// 画面を少しずつ覆う.
@@ -21,15 +34,22 @@ public class TransitionFade : TransitionEffect
 	public override IEnumerator Play()
 	{
 		CanvasGroup group = CreateScreen();
+		yield return Fade(group, 0.0f, 1.0f, fadeTime);
+		yield return null; //覆いきった画面を1回表示する.
+	}
 
-		for (float time = 0.0f; time < fadeTime; time += Time.deltaTime)
+	/// <summary>
+	/// 緩急を付けて透明度を変える.
+	/// </summary>
+	private IEnumerator Fade(CanvasGroup group, float from, float to, float duration)
+	{
+		for (float time = 0.0f; time < duration; time += Time.deltaTime)
 		{
-			group.alpha = Mathf.SmoothStep(0.0f, 1.0f, time / fadeTime); //緩急を付ける.
+			group.alpha = Mathf.SmoothStep(from, to, time / duration);
 			yield return null;
 		}
 
-		group.alpha = 1.0f;
-		yield return null; //覆いきった画面を1回表示する.
+		group.alpha = to;
 	}
 
 	/// <summary>

@@ -5,7 +5,9 @@
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
+using System.Collections;
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -33,18 +35,24 @@ public class PatternSpawner : MonoBehaviour
     [SerializeField] private float spawnAngle = 90f;
     [Tooltip("通り過ぎて消すまでの角度")]
     [SerializeField] private float removeAngle = 90f;
+    [Tooltip("終了の何秒前までに、全部が大玉を通過するか")]
+    [SerializeField] private float passMargin = 0.5f;
+
+    [Tooltip("タイトル中に回る速さの倍率")]
+    [SerializeField] private float titleSpeedRate = 0.5f;
 
     private float nextAngle; //次を置く角度(回転前の基準).
     private bool isGame;     //本編を流すか.
     private bool isStopped;  //新しく出すのをやめたか.
+    private float passLimit = float.PositiveInfinity; //通過し終える期限の時刻.
 
     //出した物と、パターンの終わりの角度.
     private readonly Queue<(float endAngle, List<GameObject> objects)> spawned = new();
 
-    /// <summary>
-    /// 出した物が全部消えたか.
-    /// </summary>
-    public bool IsEmpty => spawned.Count == 0;
+    private void Awake()
+    {
+        planet.SpeedRate = titleSpeedRate; //タイトル中はゆっくり回す.
+    }
 
     private void Start()
     {
@@ -58,11 +66,29 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// これ以降に出すパターンを、本編用にする.
+    /// タイトルの速さから元の速さへ近づける(rateは0～1).
     /// </summary>
-    public void StartGame()
+    public void SpeedUp(float rate)
+    {
+        planet.SpeedRate = Mathf.Lerp(titleSpeedRate, 1.0f, rate);
+    }
+
+    /// <summary>
+    /// 本編用に切り替えて, タイトル中に出した物を縮めて消す.
+    /// </summary>
+    public IEnumerator SwitchToGame(float duration)
     {
         isGame = true;
+        nextAngle = planet.Angle + spawnAngle; //本編は見えない奥から出し直す.
+        return ShrinkAll(duration);
+    }
+
+    /// <summary>
+    /// 終了までの秒数を受け取り, 間に合う物だけ出すようにする.
+    /// </summary>
+    public void SetEndTime(float seconds)
+    {
+        passLimit = Time.time + seconds - passMargin;
     }
 
     /// <summary>
@@ -74,13 +100,41 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// 出ている物を全部消す.
+    /// 出ている物を, 当たらないようにしてから縮めて消す.
     /// </summary>
-    public void Clear()
+    public IEnumerator ShrinkAll(float duration)
     {
+        List<(Transform target, Vector3 scale)> targets = new();
+
+        //先に取り出して, 縮めている間に出た物は残す.
         while (spawned.Count > 0)
         {
-            RemoveOldest();
+            foreach (GameObject item in spawned.Dequeue().objects)
+            {
+                if (item == null) continue;
+
+                foreach (Collider hitArea in item.GetComponentsInChildren<Collider>())
+                {
+                    hitArea.enabled = false;
+                }
+
+                targets.Add((item.transform, item.transform.localScale));
+            }
+        }
+
+        for (float time = 0f; time < duration; time += Time.deltaTime)
+        {
+            foreach (var (target, scale) in targets)
+            {
+                if (target != null) target.localScale = scale * (1f - time / duration);
+            }
+
+            yield return null;
+        }
+
+        foreach (var (target, _) in targets)
+        {
+            if (target != null) Destroy(target.gameObject);
         }
     }
 
@@ -94,8 +148,20 @@ public class PatternSpawner : MonoBehaviour
 
         while (nextAngle - planet.Angle <= spawnAngle)
         {
-            Spawn(targets[Random.Range(0, targets.Length)]);
+            PatternGizmo[] candidates = Array.FindAll(targets, CanPass);
+            if (candidates.Length == 0) return; //どれも間に合わない.
+
+            Spawn(candidates[UnityEngine.Random.Range(0, candidates.Length)]);
         }
+    }
+
+    /// <summary>
+    /// 今出すと, 期限までに終わりが大玉を通過するか.
+    /// </summary>
+    private bool CanPass(PatternGizmo pattern)
+    {
+        float endAngle = nextAngle + ToAngle(Mathf.Max(pattern.Length, 1f)) - planet.Angle; //大玉から終わりまでの角度.
+        return Time.time + endAngle / planet.AngularSpeed <= passLimit;
     }
 
     /// <summary>

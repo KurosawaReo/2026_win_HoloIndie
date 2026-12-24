@@ -6,6 +6,8 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 /// <summary>
 /// リザルト表示クラス.
@@ -26,14 +28,16 @@ public class ResultView : MonoBehaviour
 	[SerializeField] private RectTransform panel;     //最初に出る画面全体.
 	[SerializeField] private RectTransform character; //跳ねるキャラ.
 	[SerializeField] private Row[] rows;              //スコア, ペナルティ, ごうけいの順.
+	[SerializeField] private Button backButton;       //最後に出るボタン.
 
 	[Header("- se -\n空欄なら鳴らさない")]
 	[SerializeField] private string popSe = "";    //行が出る音.
 	[SerializeField] private string finishSe = ""; //ごうけいが出た音.
 
 	[Header("- param -")]
+	[SerializeField] private float startDelay = 0.5f;    //画面が明けるのを待つ秒数.
 	[SerializeField] private float startScale = 0.9f;    //出る前の大きさ.
-	[SerializeField] private float panelTime = 0.2f;     //画面が出る秒数.
+	[SerializeField] private float panelTime = 0.2f;     //画面とボタンが出る秒数.
 	[SerializeField] private float slideTime = 0.15f;    //見出しが入る秒数.
 	[SerializeField] private float slideDistance = 30.0f; //見出しが入る距離.
 	[SerializeField] private float countTime = 0.4f;     //数字が増える秒数.
@@ -43,17 +47,17 @@ public class ResultView : MonoBehaviour
 	[SerializeField] private float jumpDelay = 0.1f;     //次の数字が跳ねるまでのずれ.
 	[SerializeField] private float hopHeight = 30.0f;    //キャラが跳ねる高さ.
 
-	private CanvasGroup panelGroup; //画面全体の透明度.
+	private CanvasGroup panelGroup;  //画面全体の透明度.
+	private CanvasGroup buttonGroup; //ボタンの透明度.
 	private Vector2 characterPosition;
 	private float hopScale = 1.0f; //喜ぶ時は大きく跳ねる.
 
 	private void Awake()
 	{
 		characterPosition = character.anchoredPosition;
-		panel.localScale = Vector3.one * startScale;
-
-		if (!panel.TryGetComponent(out panelGroup)) panelGroup = panel.gameObject.AddComponent<CanvasGroup>();
-		panelGroup.alpha = 0.0f;
+		panelGroup = Hide(panel);
+		buttonGroup = Hide((RectTransform)backButton.transform);
+		buttonGroup.interactable = false; //出きるまで押せない.
 
 		foreach (Row row in rows)
 		{
@@ -80,11 +84,8 @@ public class ResultView : MonoBehaviour
 		int[] points = { ScoreManager.Earned, ScoreManager.Penalty, ScoreManager.Score };
 		int count = Mathf.Min(rows.Length, points.Length);
 
-		yield return Animate(panelTime, rate =>
-		{
-			panel.localScale = Vector3.one * Mathf.Lerp(startScale, 1.0f, rate);
-			panelGroup.alpha = rate;
-		});
+		yield return new WaitForSeconds(startDelay);
+		yield return Appear(panel, panelGroup);
 
 		for (int i = 0; i < count; i++)
 		{
@@ -97,6 +98,35 @@ public class ResultView : MonoBehaviour
 
 		PlaySe(finishSe);
 		hopScale = 2.5f;
+
+		yield return new WaitForSeconds(totalInterval);
+		yield return Appear((RectTransform)backButton.transform, buttonGroup);
+		buttonGroup.interactable = true;
+		EventSystem.current.SetSelectedGameObject(backButton.gameObject); //キーやコントローラでも押せる.
+	}
+
+	/// <summary>
+	/// 少し小さく透明な状態にする.
+	/// </summary>
+	private CanvasGroup Hide(RectTransform target)
+	{
+		if (!target.TryGetComponent(out CanvasGroup group)) group = target.gameObject.AddComponent<CanvasGroup>();
+
+		target.localScale = Vector3.one * startScale;
+		group.alpha = 0.0f;
+		return group;
+	}
+
+	/// <summary>
+	/// 少し大きくなりながら現れる.
+	/// </summary>
+	private IEnumerator Appear(RectTransform target, CanvasGroup group)
+	{
+		return Animate(panelTime, rate =>
+		{
+			target.localScale = Vector3.one * Mathf.Lerp(startScale, 1.0f, rate);
+			group.alpha = rate;
+		});
 	}
 
 	/// <summary>

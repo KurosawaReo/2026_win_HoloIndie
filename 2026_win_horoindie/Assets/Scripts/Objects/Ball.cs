@@ -10,12 +10,17 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class Ball : MonoBehaviour
 {
+	private const float SKIN = 0.02f; //障害物との間に残すすき間.
+
 	[Header("- param -")]
 	[SerializeField] private float rollRate = 1.0f; //回転速度の倍率(見た目だけ変わる).
 
 	private float rollAngle;          //前に転がった角度.
 	private float heading;            //左右の向き.
 	private Quaternion startRotation; //シーンに置いた向き.
+	private Transform body;           //判定の基準(つぶれ演出の影響を受けない).
+	private Vector3 bodyOffset;       //基準から中心までのずれ.
+	private float bodyRadius;         //演出で変わらない半径.
 
 	/// <summary>
 	/// 大玉の半径.
@@ -26,6 +31,47 @@ public class Ball : MonoBehaviour
 	{
 		startRotation = transform.rotation;
 		SetupBody();
+	}
+
+	/// <summary>
+	/// 判定の基準と大きさを覚える.
+	/// </summary>
+	public void SetBody(Transform target)
+	{
+		body = target;
+		bodyOffset = transform.position - target.position;
+		bodyRadius = Radius;
+	}
+
+	/// <summary>
+	/// 障害物の手前までに縮めた移動距離を返す(止めた相手も渡す).
+	/// </summary>
+	public float LimitMove(Vector3 direction, float distance, out Obstacle obstacle)
+	{
+		obstacle = null;
+		if (distance == 0.0f || body == null) return distance;
+
+		Physics.SyncTransforms(); //惑星と一緒に回した判定を, 今の位置にする.
+		float sign = Mathf.Sign(distance);
+		float allowed = Mathf.Abs(distance);
+		RaycastHit[] hits = Physics.SphereCastAll(body.position + bodyOffset, bodyRadius - SKIN, direction * sign,
+			allowed + SKIN * 2.0f, Physics.AllLayers, QueryTriggerInteraction.Collide);
+
+		foreach (RaycastHit hit in hits)
+		{
+			if (hit.distance <= 0.0f) continue; //最初から重なる物は, 動けなくなるので除く.
+
+			float gap = Mathf.Max(hit.distance - SKIN * 2.0f, 0.0f);
+			if (gap >= allowed) continue;
+
+			Obstacle target = hit.collider.GetComponentInParent<Obstacle>();
+			if (target == null) continue;
+
+			allowed = gap; //一番手前で止める.
+			obstacle = target;
+		}
+
+		return allowed * sign;
 	}
 
 	/// <summary>

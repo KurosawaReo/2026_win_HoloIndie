@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6584896877800483308}
-  - component: {fileID: 981793949624394463}
+  - component: {fileID: 719679785429128715}
   - component: {fileID: 2808083841875011691}
   m_Layer: 0
   m_Name: Player
@@ -35,7 +35,7 @@ Transform:
   - {fileID: 6488451705286402604}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &981793949624394463
+--- !u!114 &719679785429128715
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -44,7 +44,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4368276644510421072}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 12f11827ad9645548a3fba2b138df401, type: 3}
+  m_Script: {fileID: 11500000, guid: 94157cb05153d7741b0ee5a830a548e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   ball: {fileID: 2428993066572081503}
@@ -56,6 +56,8 @@ MonoBehaviour:
   pushDamping: 30
   returnDelay: 1
   returnSmoothTime: 0.5
+  stunControl: 0.2
+  stunTime: 0.6
 --- !u!114 &2808083841875011691
 MonoBehaviour:
   m_ObjectHideFlags: 0

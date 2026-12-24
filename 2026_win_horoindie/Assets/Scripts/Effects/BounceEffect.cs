@@ -20,6 +20,7 @@ public class BounceEffect : MonoBehaviour
 
 	private Transform pivot; //つぶす軸(地面との接点).
 	private float time;
+	private float slowRate = 1.0f; //揺れを引き伸ばす倍率.
 
 	private void Awake()
 	{
@@ -31,7 +32,7 @@ public class BounceEffect : MonoBehaviour
 	{
 		if (time >= duration) return;
 
-		time += Time.deltaTime;
+		time += Time.deltaTime / slowRate;
 		float rate = Mathf.Clamp01(time / duration);
 		float wave = Mathf.Sin(rate * count * Mathf.PI * 2.0f) * (1.0f - rate) * (1.0f - rate) * strength;
 		float side = 1.0f + wave * 0.6f; //縦につぶれた分, 横に広げる.
@@ -41,8 +42,9 @@ public class BounceEffect : MonoBehaviour
 	/// <summary>
 	/// 最初から揺らす.
 	/// </summary>
-	public void Play()
+	public void Play(float scale)
 	{
+		slowRate = scale;
 		time = 0.0f;
 	}
 

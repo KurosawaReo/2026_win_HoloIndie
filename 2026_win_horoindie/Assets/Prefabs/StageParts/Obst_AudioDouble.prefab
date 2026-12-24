@@ -99,7 +99,7 @@ MonoBehaviour:
   model: {fileID: 0}
   seName: 
   isKnockBack: 1
-  penalty: 50
+  penalty: 10
 --- !u!65 &993263105398101193
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -46,9 +46,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ff56e97466147e42a3d9986cedb3063, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Coin
-  model: {fileID: 0}
+  model: {fileID: 814120323696770717}
   seName: 
   score: 100
+  floatHeight: 0.2
+  floatTime: 1.6
+  spinInterval: 3
+  spinTime: 0.7
+  swayAngle: 10
+  swayTime: 3
 --- !u!135 &1445982302263679433
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -68,8 +74,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.24995017
-  m_Center: {x: -0.44134283, y: 0.053675532, z: -0.23277488}
+  m_Radius: 0.25539473
+  m_Center: {x: -0.0007264018, y: -0.0018971264, z: -0.00036525726}
 --- !u!1001 &7873319535225825288
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -80,15 +86,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 329043056890835429, guid: 05ae6b10641ebdc48a0b57e9ae5fd9a8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.4403
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 329043056890835429, guid: 05ae6b10641ebdc48a0b57e9ae5fd9a8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.051730037
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 329043056890835429, guid: 05ae6b10641ebdc48a0b57e9ae5fd9a8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.23122
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 329043056890835429, guid: 05ae6b10641ebdc48a0b57e9ae5fd9a8, type: 3}
       propertyPath: m_LocalRotation.w
@@ -133,6 +139,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 05ae6b10641ebdc48a0b57e9ae5fd9a8, type: 3}
+--- !u!1 &814120323696770717 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7354361122995590805, guid: 05ae6b10641ebdc48a0b57e9ae5fd9a8, type: 3}
+  m_PrefabInstance: {fileID: 7873319535225825288}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7625535959593785837 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 329043056890835429, guid: 05ae6b10641ebdc48a0b57e9ae5fd9a8, type: 3}

@@ -67,11 +67,12 @@ public class TitleManager : MonoBehaviour
     private void OnClickStart()
     {
         titleStartButton.interactable = false; //連打対策.
+        StartCoroutine(spawner.SwitchToGame(gameManager.ShrinkTime)); //リザルト前と同じ消し方.
         StartCoroutine(StartGame());
     }
 
     /// <summary>
-    /// パネルを消しながら、カメラをゲーム中の位置へ動かす.
+    /// パネルを消しながら、カメラをゲーム中の位置へ動かして加速する.
     /// </summary>
     private IEnumerator StartGame()
     {
@@ -82,13 +83,14 @@ public class TitleManager : MonoBehaviour
                 Vector3.Lerp(titleCameraPoint.position, playPosition, rate),
                 Quaternion.Slerp(titleCameraPoint.rotation, playRotation, rate));
             titlePanel.alpha = 1f - rate;
+            spawner.SpeedUp(rate); //カメラの到着で元の速さになる.
             yield return null;
         }
 
         mainCamera.SetPositionAndRotation(playPosition, playRotation);
         titlePanel.gameObject.SetActive(false);
         SetGameActive(true);
-        spawner.StartGame();
+        spawner.SpeedUp(1f);
     }
 
     /// <summary>

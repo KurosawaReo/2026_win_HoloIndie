@@ -15,6 +15,8 @@ public class Player : MonoBehaviour
 
 	[Header("- param -")]
 	[SerializeField] private float sideSpeed = 8.0f; //左右の速さ.
+	[SerializeField, Min(0.01f)] private float accelTime = 0.06f; //最高速になるまでの秒数.
+	[SerializeField, Min(0.01f)] private float brakeTime = 0.12f; //離してから止まるまでの秒数.
 	[SerializeField] private float moveRange = 4.0f; //初期位置から左右に動ける幅.
 	[SerializeField] private float tiltAngle = 30.0f;  //左右移動中に傾ける角度.
 	[SerializeField] private float turnSpeed = 180.0f; //向きが変わる速さ(度/秒).
@@ -22,14 +24,19 @@ public class Player : MonoBehaviour
 	[SerializeField] private float pushDamping = 30.0f; //はじかれた勢いが弱まる強さ.
 	[SerializeField] private float returnDelay = 1.0f;  //操作できない時, 中央へ戻り始めるまでの秒数.
 	[SerializeField] private float returnSmoothTime = 0.5f; //中央へ戻るのにかける秒数の目安.
+	[SerializeField, Range(0.0f, 1.0f)] private float stunControl = 0.2f; //怯んだ直後に動ける割合.
+	[SerializeField] private float stunTime = 0.6f; //元の動きに戻るまでの秒数.
 
 	private float sidePosition; //初期位置からのずれ.
 	private Vector3 startPosition; //シーンに置いた位置.
 	private float heading; //今の左右の向き.
 	private float pushVelocity; //はじかれた勢い.
+	private float moveVelocity; //入力で動く今の速さ(慣性).
 	private InputAction moveAction; //移動の入力.
 	private float returnTime; //中央へ戻り始める時刻.
 	private float returnVelocity; //中央へ戻る今の速さ.
+	private float stunRecovery = 1.0f; //怯みからの立ち直り具合(1で元通り).
+	private float stunScale = 1.0f;    //今の怯みの長さの倍率.
 
 	/// <summary>
 	/// 入力を受け付けるか.
@@ -40,6 +47,7 @@ public class Player : MonoBehaviour
 	{
 		startPosition = transform.position; //左右移動の基準を覚える.
 		moveAction = InputSystem.actions.FindAction("Player/Move"); //キーボードとコントローラ共通.
+		ball.SetBody(transform);
 	}
 
 	private void Update()
@@ -50,12 +58,15 @@ public class Player : MonoBehaviour
 	/// <summary>
 	/// 当たった物の反対側へはじく.
 	/// </summary>
-	public void KnockBack(float hitX)
+	public void KnockBack(float hitX, float scale)
 	{
+		stunScale = scale;
 		float side = ball.transform.position.x < hitX ? -1.0f : 1.0f;
 		pushVelocity = side * pushSpeed;
+		moveVelocity = 0.0f; //当たったら, 操作の勢いは消す.
 		returnTime = Time.time + returnDelay;
 		returnVelocity = 0.0f; //戻り始めは毎回ゆっくり.
+		stunRecovery = 0.0f;
 	}
 
 	/// <summary>
@@ -64,16 +75,37 @@ public class Player : MonoBehaviour
 	private float Move()
 	{
 		float previous = sidePosition; //動く前の位置(傾きの判定用).
-		sidePosition += (InputSide() * sideSpeed + pushVelocity) * Time.deltaTime; //PC性能で速さが変わらないようにする.
+		stunRecovery = Mathf.MoveTowards(stunRecovery, 1.0f, Time.deltaTime / (stunTime * stunScale));
+		float control = Mathf.Lerp(stunControl, 1.0f, stunRecovery * stunRecovery); //最初は重く, 後から一気に戻る.
+		float target = InputSide() * sideSpeed * control; //目標の速さ.
+		float changeTime = target != 0.0f ? accelTime : brakeTime; //入力中と切り返しは素早く, 離した時は少し滑る.
+		moveVelocity = Mathf.MoveTowards(moveVelocity, target, sideSpeed / changeTime * Time.deltaTime);
+		sidePosition += (moveVelocity + pushVelocity) * Time.deltaTime; //PC性能で速さが変わらないようにする.
 		pushVelocity = Mathf.MoveTowards(pushVelocity, 0.0f, pushDamping * Time.deltaTime);
 		sidePosition = Mathf.Clamp(sidePosition, -moveRange, moveRange); //道からはみ出さない.
+		if (Mathf.Abs(sidePosition) >= moveRange) moveVelocity = 0.0f; //端では勢いを残さない.
 		if (!CanControl && Time.time >= returnTime) sidePosition = Mathf.SmoothDamp(sidePosition, 0.0f, ref returnVelocity, returnSmoothTime);
+		StopAtObstacle(previous);
 		transform.position = startPosition + Vector3.right * sidePosition; //実際に大玉を動かす.
 
 		if (sidePosition == previous) return 0.0f; //端で止まった時は傾けない.
-		if (CanControl) return Mathf.Sign(sidePosition - previous); //正なら右, 負なら左.
 
-		return Mathf.Clamp((sidePosition - previous) / (sideSpeed * Time.deltaTime), -1.0f, 1.0f); //自動の時は速さに合わせて傾ける.
+		return Mathf.Clamp((sidePosition - previous) / (sideSpeed * Time.deltaTime), -1.0f, 1.0f); //速さに合わせて傾ける(正なら右).
+	}
+
+	/// <summary>
+	/// 横に障害物があれば, 手前で止める.
+	/// </summary>
+	private void StopAtObstacle(float previous)
+	{
+		float distance = ball.LimitMove(Vector3.right, sidePosition - previous, out Obstacle obstacle);
+		if (obstacle == null) return;
+
+		sidePosition = previous + distance;
+		pushVelocity = 0.0f;
+		moveVelocity = 0.0f;
+		returnVelocity = 0.0f;
+		obstacle.Touch(); //はじく時は, ここで勢いが入り直す.
 	}
 
 	/// <summary>
