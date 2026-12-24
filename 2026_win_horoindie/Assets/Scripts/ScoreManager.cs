@@ -18,6 +18,16 @@ public static class ScoreManager
 	public static int Score { get; private set; }
 
 	/// <summary>
+	/// おじゃまで引かれる点数の合計.
+	/// </summary>
+	public static int Penalty { get; private set; }
+
+	/// <summary>
+	/// ペナルティを引いた最終点.
+	/// </summary>
+	public static int Total => Math.Max(Score - Penalty, 0);
+
+	/// <summary>
 	/// 画面に出す形のスコア(00000).
 	/// </summary>
 	public static string ScoreText => Format(Score);
@@ -47,11 +57,20 @@ public static class ScoreManager
 	}
 
 	/// <summary>
+	/// ペナルティを加える(リザルトで引く).
+	/// </summary>
+	public static void AddPenalty(int point)
+	{
+		Penalty = Math.Min(Penalty + point, MAX_SCORE);
+	}
+
+	/// <summary>
 	/// 新しく遊ぶ前に0へ戻す.
 	/// </summary>
 	public static void Reset()
 	{
 		Score = 0;
+		Penalty = 0;
 		Changed?.Invoke();
 	}
 }

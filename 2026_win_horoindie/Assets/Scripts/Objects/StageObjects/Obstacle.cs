@@ -9,6 +9,9 @@ using UnityEngine;
 /// </summary>
 public class Obstacle : StageObjectBase
 {
+	[Header("- param -")]
+	[SerializeField] private int penalty = 50; //ぶつかった時の減点.
+
 	private Planet planet;
 	private Player player;
 
@@ -20,6 +23,7 @@ public class Obstacle : StageObjectBase
 
 	protected override void OnHit()
 	{
+		ScoreManager.AddPenalty(penalty);
 		KnockBack();
 		if (player != null && player.TryGetComponent(out BounceEffect bounce)) bounce.Play();
 	}
