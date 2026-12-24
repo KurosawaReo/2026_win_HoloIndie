@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4915904267880989781}
   - component: {fileID: 8535000322767528664}
   - component: {fileID: 5094643686544451447}
-  - component: {fileID: 2315514344099891941}
+  - component: {fileID: -403901504306517689}
   m_Layer: 0
   m_Name: Obstacle
   m_TagString: Untagged
@@ -113,7 +113,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &2315514344099891941
+--- !u!114 &-403901504306517689
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -122,11 +122,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2179387840529247252}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c7d623817cd21440b60d6807a5f78df, type: 3}
+  m_Script: {fileID: 11500000, guid: 5d65eebd13ae80f4e91561a3eeae3d7c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StageObject
+  m_EditorClassIdentifier: Assembly-CSharp::Obstacle
   model: {fileID: 0}
-  type: 0
-  score: 0
   seName: 
-  restoreTime: 0
+  restoreTime: 0.5

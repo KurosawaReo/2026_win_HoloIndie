@@ -90,7 +90,7 @@ public class PatternSpawner : MonoBehaviour
             Vector3 position = planet.transform.position + rotation * Vector3.up * (radius + flat.y) + Vector3.right * flat.x;
             GameObject target = Instantiate(child.gameObject, position, rotation * child.localRotation);
             target.transform.SetParent(planet.transform); //惑星と一緒に回す.
-            if (target.TryGetComponent(out StageObject stageObject)) stageObject.Setup(planet, player);
+            if (target.TryGetComponent(out StageObjectBase stageObject)) stageObject.Setup(planet, player);
             objects.Add(target);
         }
 
