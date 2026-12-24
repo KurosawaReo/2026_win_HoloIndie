@@ -345,12 +345,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ff282b6081695948a11545896873c80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleManager
+  spawner: {fileID: 832803460}
+  player: {fileID: 1871061862}
+  gameManager: {fileID: 1946225616}
   titleCameraPoint: {fileID: 804253770}
   titlePanel: {fileID: 1863913919}
   titleStartButton: {fileID: 1318138860}
+  bgmName: title_bgm
   gameUI: {fileID: 266458836}
-  gameScripts:
-  - {fileID: 0}
   cameraMoveTime: 1.5
 --- !u!1 &266458836
 GameObject:
@@ -1234,6 +1236,8 @@ MonoBehaviour:
   - {fileID: 1603578865537896039, guid: ff0cf879918e2344282646f96f8f969a, type: 3}
   - {fileID: 1603578865537896039, guid: d040ad4e5ddd64d41a3a3cb363b7267c, type: 3}
   - {fileID: 1603578865537896039, guid: 50bdf9f91c123b0459229a40ef40a9d3, type: 3}
+  titlePatterns:
+  - {fileID: 1603578865537896039, guid: 406dee47a12975e438bc53e101177c04, type: 3}
   radius: 14
   startAngle: 20
   spawnAngle: 90
@@ -1389,6 +1393,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreView
   scoreText: {fileID: 888722389}
+  duration: 0.4
+  jumpRate: 0.3
+  jumpDelay: 0.1
+  effectColor: {r: 1, g: 0.45882356, b: 0.9607844, a: 1}
 --- !u!1 &954030077
 GameObject:
   m_ObjectHideFlags: 0
@@ -1434,7 +1442,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundManager
   bgmClips:
-  - {fileID: 8300000, guid: 96c4844b779a6a749ac499ea70c5d619, type: 3}
+  - {fileID: 8300000, guid: da484bbee5c58f7409da5675d926bded, type: 3}
   bgmVolume: 0.5
   seClips: []
   seVolume: 1
@@ -2234,11 +2242,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   endCameraPoint: {fileID: 1859418467}
-  gameUI: {fileID: 266458836}
-  stopScripts:
-  - {fileID: 0}
+  player: {fileID: 1871061862}
+  planet: {fileID: 1618054632}
+  spawner: {fileID: 832803460}
   transition: {fileID: 1946225617}
-  bgmName: main_bgm
+  bgmName: game_bgm
   resultScene: ResultScene
   cameraMoveTime: 2
   waitTime: 1

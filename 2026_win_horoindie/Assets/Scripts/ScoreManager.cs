@@ -20,7 +20,15 @@ public static class ScoreManager
 	/// <summary>
 	/// 画面に出す形のスコア(00000).
 	/// </summary>
-	public static string ScoreText => Score.ToString("D5");
+	public static string ScoreText => Format(Score);
+
+	/// <summary>
+	/// 点数を表示の形にする.
+	/// </summary>
+	public static string Format(int point)
+	{
+		return point.ToString("D5");
+	}
 
 	/// <summary>
 	/// スコアが変わった時の通知.

@@ -14,8 +14,9 @@ public class GameManager : MonoBehaviour
 {
 	[Header("- dependency -")]
 	[SerializeField] private Transform endCameraPoint;  //終了演出のカメラの位置と向き.
-	[SerializeField] private GameObject gameUI;            //終了時に隠すUI.
-	[SerializeField] private MonoBehaviour[] stopScripts;  //終了時に止めるスクリプト.
+	[SerializeField] private Player player;                //終了時に止めるプレイヤー.
+	[SerializeField] private Planet planet;                //終了時に止める惑星.
+	[SerializeField] private PatternSpawner spawner;       //終了時に止める生成.
 	[SerializeField] private TransitionEffect transition;  //リザルトへ移る前の演出.
 
 	[Header("- param -")]
@@ -46,16 +47,13 @@ public class GameManager : MonoBehaviour
 	}
 
 	/// <summary>
-	/// 操作と惑星を止めて、UIを隠す.
+	/// 操作や生成などを止める.
 	/// </summary>
 	private void StopGame()
 	{
-		gameUI.SetActive(false);
-
-		foreach (MonoBehaviour script in stopScripts)
-		{
-			if (script != null) script.enabled = false; //空欄は飛ばす.
-		}
+		player.enabled = false;
+		planet.enabled = false;
+		spawner.enabled = false;
 	}
 
 	/// <summary>

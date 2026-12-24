@@ -20,12 +20,21 @@ public class Player : MonoBehaviour
 	[SerializeField] private float turnSpeed = 180.0f; //向きが変わる速さ(度/秒).
 	[SerializeField] private float pushSpeed = 8.0f;    //当たった時に横へはじかれる速さ.
 	[SerializeField] private float pushDamping = 30.0f; //はじかれた勢いが弱まる強さ.
+	[SerializeField] private float returnDelay = 1.0f;  //操作できない時, 中央へ戻り始めるまでの秒数.
+	[SerializeField] private float returnSmoothTime = 0.5f; //中央へ戻るのにかける秒数の目安.
 
 	private float sidePosition; //初期位置からのずれ.
 	private Vector3 startPosition; //シーンに置いた位置.
 	private float heading; //今の左右の向き.
 	private float pushVelocity; //はじかれた勢い.
 	private InputAction moveAction; //移動の入力.
+	private float returnTime; //中央へ戻り始める時刻.
+	private float returnVelocity; //中央へ戻る今の速さ.
+
+	/// <summary>
+	/// 入力を受け付けるか.
+	/// </summary>
+	public bool CanControl { get; set; } = true;
 
 	private void Start()
 	{
@@ -45,6 +54,8 @@ public class Player : MonoBehaviour
 	{
 		float side = ball.transform.position.x < hitX ? -1.0f : 1.0f;
 		pushVelocity = side * pushSpeed;
+		returnTime = Time.time + returnDelay;
+		returnVelocity = 0.0f; //戻り始めは毎回ゆっくり.
 	}
 
 	/// <summary>
@@ -56,10 +67,13 @@ public class Player : MonoBehaviour
 		sidePosition += (InputSide() * sideSpeed + pushVelocity) * Time.deltaTime; //PC性能で速さが変わらないようにする.
 		pushVelocity = Mathf.MoveTowards(pushVelocity, 0.0f, pushDamping * Time.deltaTime);
 		sidePosition = Mathf.Clamp(sidePosition, -moveRange, moveRange); //道からはみ出さない.
+		if (!CanControl && Time.time >= returnTime) sidePosition = Mathf.SmoothDamp(sidePosition, 0.0f, ref returnVelocity, returnSmoothTime);
 		transform.position = startPosition + Vector3.right * sidePosition; //実際に大玉を動かす.
 
 		if (sidePosition == previous) return 0.0f; //端で止まった時は傾けない.
-		return Mathf.Sign(sidePosition - previous); //正なら右, 負なら左.
+		if (CanControl) return Mathf.Sign(sidePosition - previous); //正なら右, 負なら左.
+
+		return Mathf.Clamp((sidePosition - previous) / (sideSpeed * Time.deltaTime), -1.0f, 1.0f); //自動の時は速さに合わせて傾ける.
 	}
 
 	/// <summary>
@@ -76,6 +90,8 @@ public class Player : MonoBehaviour
 	/// </summary>
 	private float InputSide()
 	{
+		if (!CanControl) return 0.0f;
+
 		return moveAction.ReadValue<Vector2>().x; //上下は使わない(スティックは倒し具合も反映).
 	}
 }

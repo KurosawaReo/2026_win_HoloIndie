@@ -11,6 +11,14 @@ using UnityEngine.UI;
 /// </summary>
 public class TitleManager : MonoBehaviour
 {
+    [Header("- dependency -\n状態を切り替える相手")]
+    [Tooltip("本編のパターンに切り替える相手")]
+    [SerializeField] private PatternSpawner spawner;
+    [Tooltip("STARTするまで操作できないプレイヤー")]
+    [SerializeField] private Player player;
+    [Tooltip("カメラ移動の後に動かし始めるゲーム進行")]
+    [SerializeField] private GameManager gameManager;
+
     [Header("- title -\nSTARTを押す前の画面で使う")]
     [Tooltip("タイトル中のカメラの位置と向き")]
     [SerializeField] private Transform titleCameraPoint;
@@ -19,11 +27,13 @@ public class TitleManager : MonoBehaviour
     [Tooltip("ゲームを始めるボタン")]
     [SerializeField] private Button titleStartButton;
 
-    [Header("- game -\nここに登録した物は、STARTするまで隠れる・止まる")]
+    [Header("- sound -\nSoundManagerに登録した曲の名前")]
+    [Tooltip("STARTまで繰り返す曲(空欄なら鳴らさない)")]
+    [SerializeField] private string bgmName = "title_bgm";
+
+    [Header("- game -\nSTARTするまで隠す物")]
     [Tooltip("ゲーム中だけ表示するUIの親")]
     [SerializeField] private GameObject gameUI;
-    [Tooltip("カメラ移動の後に動かし始めるスクリプト")]
-    [SerializeField] private MonoBehaviour[] gameScripts;
 
     [Header("- setting -\n演出の調整用")]
     [Tooltip("タイトルからゲーム画面への移動秒数")]
@@ -42,6 +52,13 @@ public class TitleManager : MonoBehaviour
 
         SetGameActive(false);
         titleStartButton.onClick.AddListener(OnClickStart);
+    }
+
+    private void Start()
+    {
+        if (string.IsNullOrEmpty(bgmName) || SoundManager.Instance == null) return;
+
+        SoundManager.Instance.PlayBgm(bgmName);
     }
 
     /// <summary>
@@ -71,6 +88,7 @@ public class TitleManager : MonoBehaviour
         mainCamera.SetPositionAndRotation(playPosition, playRotation);
         titlePanel.gameObject.SetActive(false);
         SetGameActive(true);
+        spawner.StartGame();
     }
 
     /// <summary>
@@ -79,10 +97,7 @@ public class TitleManager : MonoBehaviour
     private void SetGameActive(bool isActive)
     {
         gameUI.SetActive(isActive);
-
-        foreach (MonoBehaviour script in gameScripts)
-        {
-            if (script != null) script.enabled = isActive; //空欄は飛ばす.
-        }
+        player.CanControl = isActive;
+        gameManager.enabled = isActive;
     }
 }

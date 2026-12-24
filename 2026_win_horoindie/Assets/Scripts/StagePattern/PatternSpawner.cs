@@ -21,6 +21,8 @@ public class PatternSpawner : MonoBehaviour
     [Header("- object -\n出すパターン")]
     [Tooltip("平らな床に並べて作ったPrefab")]
     [SerializeField] private PatternGizmo[] patterns;
+    [Tooltip("タイトル中だけ流すPrefab")]
+    [SerializeField] private PatternGizmo[] titlePatterns;
 
     [Header("- setting -\n位置の調整用")]
     [Tooltip("惑星の中心から表面までの距離")]
@@ -33,6 +35,7 @@ public class PatternSpawner : MonoBehaviour
     [SerializeField] private float removeAngle = 90f;
 
     private float nextAngle; //次を置く角度(回転前の基準).
+    private bool isGame;     //本編を流すか.
 
     //出した物と、パターンの終わりの角度.
     private readonly Queue<(float endAngle, List<GameObject> objects)> spawned = new();
@@ -49,15 +52,24 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
+    /// これ以降に出すパターンを、本編用にする.
+    /// </summary>
+    public void StartGame()
+    {
+        isGame = true;
+    }
+
+    /// <summary>
     /// 前が空いた分だけ、抽選して出す.
     /// </summary>
     private void SpawnAhead()
     {
-        if (patterns.Length == 0) return;
+        PatternGizmo[] targets = isGame ? patterns : titlePatterns;
+        if (targets.Length == 0) return;
 
         while (nextAngle - planet.Angle <= spawnAngle)
         {
-            Spawn(patterns[Random.Range(0, patterns.Length)]);
+            Spawn(targets[Random.Range(0, targets.Length)]);
         }
     }
 
