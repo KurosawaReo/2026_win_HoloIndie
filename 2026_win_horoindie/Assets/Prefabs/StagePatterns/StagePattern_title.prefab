@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternGizmo
   width: 10
-  length: 20
+  length: 25
 --- !u!1001 &387965559418540793
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -57,19 +57,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 34692574023866781, guid: 44bf5094b59e2cd428cfb8f23c7e672b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5
+      value: 1.2
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 44bf5094b59e2cd428cfb8f23c7e672b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5
+      value: 1.2
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 44bf5094b59e2cd428cfb8f23c7e672b, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5
+      value: 1.2
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 44bf5094b59e2cd428cfb8f23c7e672b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.332
+      value: 0.297
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 44bf5094b59e2cd428cfb8f23c7e672b, type: 3}
       propertyPath: m_LocalPosition.y

@@ -45,6 +45,10 @@ public class PatternSpawner : MonoBehaviour
     private bool isGame;     //本編を流すか.
     private bool isStopped;  //新しく出すのをやめたか.
     private float passLimit = float.PositiveInfinity; //通過し終える期限の時刻.
+    private int spawnCount;  //今までに出した数.
+
+    //パターンごとの, 最後に出した順番.
+    private readonly Dictionary<PatternGizmo, int> lastSpawned = new();
 
     //出した物と、パターンの終わりの角度.
     private readonly Queue<(float endAngle, List<GameObject> objects)> spawned = new();
@@ -149,10 +153,46 @@ public class PatternSpawner : MonoBehaviour
         while (nextAngle - planet.Angle <= spawnAngle)
         {
             PatternGizmo[] candidates = Array.FindAll(targets, CanPass);
-            if (candidates.Length == 0) return; //どれも間に合わない.
+            PatternGizmo pattern = Pick(candidates, targets.Length == 1);
+            if (pattern == null) return; //出せる物がない.
 
-            Spawn(candidates[UnityEngine.Random.Range(0, candidates.Length)]);
+            Spawn(pattern);
         }
+    }
+
+    /// <summary>
+    /// 久しぶりの物ほど高い確率で選ぶ(canRepeatは連続を許すか).
+    /// </summary>
+    private PatternGizmo Pick(PatternGizmo[] candidates, bool canRepeat)
+    {
+        if (canRepeat) return candidates.Length > 0 ? candidates[0] : null;
+
+        int total = 0;
+        foreach (PatternGizmo pattern in candidates)
+        {
+            total += Weight(pattern);
+        }
+
+        if (total == 0) return null; //直前の物しかない.
+
+        int value = UnityEngine.Random.Range(0, total);
+        foreach (PatternGizmo pattern in candidates)
+        {
+            value -= Weight(pattern);
+            if (value < 0) return pattern;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// 選ばれやすさを返す(直前は0, 間が空くほど大きい).
+    /// </summary>
+    private int Weight(PatternGizmo pattern)
+    {
+        if (!lastSpawned.TryGetValue(pattern, out int last)) return spawnCount + 1; //まだ出ていない物は最優先.
+
+        return spawnCount - last - 1;
     }
 
     /// <summary>
@@ -207,6 +247,7 @@ public class PatternSpawner : MonoBehaviour
 
         nextAngle += ToAngle(Mathf.Max(pattern.Length, 1f)); //長さ0の無限ループ対策.
         spawned.Enqueue((nextAngle, objects));
+        lastSpawned[pattern] = spawnCount++; //次の抽選に使う.
     }
 
     /// <summary>

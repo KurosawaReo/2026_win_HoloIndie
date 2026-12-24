@@ -48,7 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Coin
   model: {fileID: 814120323696770717}
   seName: 
-  score: 100
+  score: 10
   floatHeight: 0.2
   floatTime: 1.6
   spinInterval: 3
