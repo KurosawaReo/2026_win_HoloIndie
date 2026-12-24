@@ -22,20 +22,12 @@ public class Obstacle : StageObjectBase
 		player = targetPlayer;
 	}
 
+	protected override bool CanHit => planet == null || !planet.IsKnockedBack; //立ち直るまで当たらない.
+
 	protected override void OnHit()
 	{
 		if (penalty > 0) ScoreManager.Add(-penalty);
-		if (!isKnockBack) return;
-
-		KnockBack();
-		if (player != null && player.TryGetComponent(out BounceEffect bounce)) bounce.Play();
-	}
-
-	private void OnTriggerStay(Collider other)
-	{
-		if (!isKnockBack || other.GetComponentInParent<Ball>() == null) return;
-
-		KnockBack(); //重なっている間は押し戻し続ける(めり込み対策).
+		if (isKnockBack) KnockBack();
 	}
 
 	/// <summary>
@@ -44,6 +36,9 @@ public class Obstacle : StageObjectBase
 	private void KnockBack()
 	{
 		if (planet != null) planet.KnockBack();
-		if (player != null) player.KnockBack(transform.position.x);
+		if (player == null) return;
+
+		player.KnockBack(transform.position.x);
+		if (player.TryGetComponent(out BounceEffect bounce)) bounce.Play();
 	}
 }

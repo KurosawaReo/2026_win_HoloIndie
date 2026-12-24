@@ -10,6 +10,9 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class Ball : MonoBehaviour
 {
+	[Header("- param -")]
+	[SerializeField] private float rollRate = 1.0f; //回転速度の倍率(見た目だけ変わる).
+
 	private float rollAngle;          //前に転がった角度.
 	private float heading;            //左右の向き.
 	private Quaternion startRotation; //シーンに置いた向き.
@@ -30,7 +33,7 @@ public class Ball : MonoBehaviour
 	/// </summary>
 	public void Roll(float distance)
 	{
-		rollAngle = Mathf.Repeat(rollAngle + distance / Radius * Mathf.Rad2Deg, 360.0f);
+		rollAngle = Mathf.Repeat(rollAngle + distance / Radius * Mathf.Rad2Deg * rollRate, 360.0f);
 		ApplyRotation();
 	}
 

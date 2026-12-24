@@ -27,6 +27,11 @@ public class Planet : MonoBehaviour
 	/// </summary>
 	public float Angle { get; private set; }
 
+	/// <summary>
+	/// はじかれてから, 元の速さに戻るまでの間か.
+	/// </summary>
+	public bool IsKnockedBack => speed < moveSpeed;
+
 	private void Start()
 	{
 		speed = moveSpeed;

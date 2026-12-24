@@ -50,8 +50,8 @@ MonoBehaviour:
   ball: {fileID: 2428993066572081503}
   sideSpeed: 8
   moveRange: 5
-  tiltAngle: 30
-  turnSpeed: 180
+  tiltAngle: 45
+  turnSpeed: 300
   pushSpeed: 8
   pushDamping: 30
   returnDelay: 1
@@ -164,9 +164,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7417398487657935432, guid: 276ef7f1165074747b35503975ee76e1, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a65da2fd993312a48b74c840a77310f2, type: 2}
     - target: {fileID: 9074499056494007197, guid: 276ef7f1165074747b35503975ee76e1, type: 3}
       propertyPath: m_Name
       value: holo_ball
+      objectReference: {fileID: 0}
+    - target: {fileID: 9120066758572629855, guid: 276ef7f1165074747b35503975ee76e1, type: 3}
+      propertyPath: rollRate
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 9127317028801067844, guid: 276ef7f1165074747b35503975ee76e1, type: 3}
       propertyPath: m_Name

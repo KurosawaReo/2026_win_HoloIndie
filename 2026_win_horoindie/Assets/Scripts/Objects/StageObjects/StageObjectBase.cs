@@ -24,6 +24,11 @@ public abstract class StageObjectBase : MonoBehaviour
 	{
 	}
 
+	/// <summary>
+	/// 今当たれるか(子で条件を足せる).
+	/// </summary>
+	protected virtual bool CanHit => true;
+
 	private void Start()
 	{
 		SetupHitArea();
@@ -32,7 +37,7 @@ public abstract class StageObjectBase : MonoBehaviour
 
 	private void OnTriggerEnter(Collider other)
 	{
-		if (other.GetComponentInParent<Ball>() == null) return;
+		if (!CanHit || other.GetComponentInParent<Ball>() == null) return;
 
 		OnHit();
 		PlaySe();
