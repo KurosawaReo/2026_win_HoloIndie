@@ -49,11 +49,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player
   ball: {fileID: 2428993066572081503}
   sideSpeed: 8
-  moveRange: 4
+  moveRange: 5
   tiltAngle: 30
   turnSpeed: 180
   pushSpeed: 8
   pushDamping: 30
+  returnDelay: 1
+  returnSmoothTime: 0.5
 --- !u!114 &2808083841875011691
 MonoBehaviour:
   m_ObjectHideFlags: 0

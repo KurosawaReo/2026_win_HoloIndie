@@ -501,13 +501,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.25977474, y: -0, z: -0, w: 0.9656692}
-  m_LocalPosition: {x: 0, y: 20.52, z: -9.31}
+  m_LocalRotation: {x: 0.26567912, y: -0, z: -0, w: 0.96406156}
+  m_LocalPosition: {x: 0, y: 20.07, z: -9.56}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 30.113, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 30.815, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1822,6 +1822,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 178327981}
     m_Modifications:
+    - target: {fileID: 742442555351999987, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7d97d76e423f3e84e925f78a79220738, type: 2}
     - target: {fileID: 4288261387805226161, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: m_Name
       value: Planet
