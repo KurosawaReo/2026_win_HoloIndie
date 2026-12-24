@@ -1,10 +1,11 @@
 /*
 	- GameManager.cs -
-	曲の終了に合わせて、ゲームを締めてリザルトへつなぐ。
+	決めた時間でゲームを締めて、走り続けたままリザルトへつなぐ。
 */
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -13,17 +14,24 @@ using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
 	[Header("- dependency -")]
-	[SerializeField] private Transform endCameraPoint;  //終了演出のカメラの位置と向き.
-	[SerializeField] private Player player;                //終了時に止めるプレイヤー.
-	[SerializeField] private Planet planet;                //終了時に止める惑星.
+	[SerializeField] private Player player;                //終了時に中央へ戻すプレイヤー.
+	[SerializeField] private Planet planet;                //終了時にカメラが沿って走る惑星.
 	[SerializeField] private PatternSpawner spawner;       //終了時に止める生成.
+	[SerializeField] private CanvasGroup scoreUI;          //終了時に先に消すスコア表示.
 	[SerializeField] private TransitionEffect transition;  //リザルトへ移る前の演出.
 
 	[Header("- param -")]
 	[SerializeField] private string bgmName = "game_bgm";  //ゲーム中の曲.
 	[SerializeField] private string resultScene = "Result"; //移動先のシーン名.
-	[SerializeField] private float cameraMoveTime = 2.0f;  //カメラ移動の秒数.
-	[SerializeField] private float waitTime = 1.0f;        //移動後の余韻.
+	[SerializeField] private float playTime = 60.0f;       //生成を止めるまでの秒数.
+	[SerializeField] private float cameraSpeed = 60.0f;    //終了時にカメラが走る速さ(度/秒).
+	[SerializeField] private float cameraAccelTime = 1.0f; //最高速になるまでの秒数.
+	[SerializeField] private float uiFadeTime = 0.5f;      //スコア表示が消える秒数.
+
+	[Header("- debug -\nエディタと開発ビルドだけで使える")]
+	[SerializeField] private Key endingKey = Key.P;        //終了演出をすぐ見るキー.
+
+	private bool isEnding; //終了演出中か.
 
 	private void Start()
 	{
@@ -31,49 +39,81 @@ public class GameManager : MonoBehaviour
 		StartCoroutine(PlayGame());
 	}
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+	private void Update()
+	{
+		if (isEnding || endingKey == Key.None || Keyboard.current == null) return;
+		if (!Keyboard.current[endingKey].wasPressedThisFrame) return;
+
+		SkipToEnding();
+	}
+
 	/// <summary>
-	/// 曲を流し、終了後に演出してリザルトへ移る.
+	/// 残り時間を飛ばして, 終了演出を始める.
+	/// </summary>
+	private void SkipToEnding()
+	{
+		StopAllCoroutines(); //時間待ちを止める.
+		spawner.StopSpawn();
+		spawner.Clear();
+		StartCoroutine(PlayEnding());
+	}
+#endif
+
+	/// <summary>
+	/// 時間が来たら生成を止め, 出た物が消えてからリザルトへ移る.
 	/// </summary>
 	private IEnumerator PlayGame()
 	{
 		SoundManager.Instance.PlayBgm(bgmName, false);
-		yield return new WaitWhile(() => SoundManager.Instance.IsBgmPlaying || !Application.isFocused); //別画面にした時の誤判定対策.
+		yield return new WaitForSeconds(playTime);
 
-		StopGame();
-		yield return MoveCamera();
-		yield return new WaitForSeconds(waitTime);
+		spawner.StopSpawn();
+		yield return new WaitUntil(() => spawner.IsEmpty);
+		yield return PlayEnding();
+	}
+
+	/// <summary>
+	/// 走り続けながら白くして, リザルトへ移る.
+	/// </summary>
+	private IEnumerator PlayEnding()
+	{
+		isEnding = true;
+		player.CanControl = false; //操作を切ると, 中央へなめらかに戻る.
+		StartCoroutine(RushCamera()); //白くなる間も走らせる.
+		StartCoroutine(FadeOutScore());
 		if (transition != null) yield return transition.Play(); //空欄なら演出なし.
 		SceneManager.LoadScene(resultScene);
 	}
 
 	/// <summary>
-	/// 操作や生成などを止める.
+	/// 惑星に沿って, 加速しながらプレイヤーの先へ走る.
 	/// </summary>
-	private void StopGame()
+	private IEnumerator RushCamera()
 	{
-		player.enabled = false;
-		planet.enabled = false;
-		spawner.enabled = false;
+		Transform mainCamera = Camera.main.transform;
+
+		for (float time = 0.0f; ; time += Time.deltaTime)
+		{
+			float speed = cameraSpeed * Mathf.SmoothStep(0.0f, 1.0f, time / cameraAccelTime);
+			mainCamera.RotateAround(planet.transform.position, Planet.ROLL_AXIS, speed * Time.deltaTime);
+			yield return null;
+		}
 	}
 
 	/// <summary>
-	/// 終了演出の位置へカメラを動かす.
+	/// スコア表示をふわっと消す.
 	/// </summary>
-	private IEnumerator MoveCamera()
+	private IEnumerator FadeOutScore()
 	{
-		Transform mainCamera = Camera.main.transform;
-		Vector3 startPosition = mainCamera.position;
-		Quaternion startRotation = mainCamera.rotation;
+		if (scoreUI == null) yield break; //空欄なら消さない.
 
-		for (float time = 0.0f; time < cameraMoveTime; time += Time.deltaTime)
+		for (float time = 0.0f; time < uiFadeTime; time += Time.deltaTime)
 		{
-			float rate = Mathf.SmoothStep(0.0f, 1.0f, time / cameraMoveTime); //緩急を付ける.
-			mainCamera.SetPositionAndRotation(
-				Vector3.Lerp(startPosition, endCameraPoint.position, rate),
-				Quaternion.Slerp(startRotation, endCameraPoint.rotation, rate));
+			scoreUI.alpha = 1.0f - time / uiFadeTime;
 			yield return null;
 		}
 
-		mainCamera.SetPositionAndRotation(endCameraPoint.position, endCameraPoint.rotation);
+		scoreUI.alpha = 0.0f;
 	}
 }

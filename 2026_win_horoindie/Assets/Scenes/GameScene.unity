@@ -364,8 +364,9 @@ GameObject:
   m_Component:
   - component: {fileID: 266458837}
   - component: {fileID: 266458838}
+  - component: {fileID: 266458839}
   m_Layer: 5
-  m_Name: GameUI
+  m_Name: ScoreUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -415,6 +416,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!225 &266458839
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 266458836}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -858,7 +871,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 804253770}
-  - {fileID: 1859418467}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &496786367
@@ -1444,6 +1456,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoundManager
   bgmClips:
   - {fileID: 8300000, guid: da484bbee5c58f7409da5675d926bded, type: 3}
+  - {fileID: 8300000, guid: 251f0c983f71fd449a95b8730bdab077, type: 3}
   bgmVolume: 0.5
   seClips: []
   seVolume: 1
@@ -2070,37 +2083,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1853247026}
   m_CullTransparentMesh: 1
---- !u!1 &1859418466
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1859418467}
-  m_Layer: 0
-  m_Name: EndCameraPoint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1859418467
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1859418466}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.047060885, y: -0.4557856, z: 0.023887957, w: 0.88852364}
-  m_LocalPosition: {x: 5.2765617, y: 15.609769, z: -17.864418}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 442931381}
-  m_LocalEulerAnglesHint: {x: 12.858, y: 140.569, z: -14}
 --- !u!1 &1863913915
 GameObject:
   m_ObjectHideFlags: 0
@@ -2246,15 +2228,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ab4fdbac4be4584d8201278c6ac736d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  endCameraPoint: {fileID: 1859418467}
   player: {fileID: 1871061862}
   planet: {fileID: 1618054632}
   spawner: {fileID: 832803460}
+  scoreUI: {fileID: 266458839}
   transition: {fileID: 1946225617}
   bgmName: game_bgm
   resultScene: ResultScene
-  cameraMoveTime: 2
-  waitTime: 1
+  playTime: 60
+  cameraSpeed: 20
+  cameraAccelTime: 0.8
+  uiFadeTime: 0.5
+  endingKey: 30
 --- !u!114 &1946225617
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2268,7 +2253,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TransitionFade
   fadeColor: {r: 1, g: 1, b: 1, a: 1}
-  fadeTime: 1
+  fadeTime: 1.5
 --- !u!1 &2053825345
 GameObject:
   m_ObjectHideFlags: 0
@@ -2508,5 +2493,5 @@ SceneRoots:
   - {fileID: 1676367928}
   - {fileID: 190355648}
   - {fileID: 832803459}
-  - {fileID: 954030078}
   - {fileID: 1946225615}
+  - {fileID: 954030078}

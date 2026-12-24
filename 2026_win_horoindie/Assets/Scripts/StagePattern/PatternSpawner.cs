@@ -36,9 +36,15 @@ public class PatternSpawner : MonoBehaviour
 
     private float nextAngle; //次を置く角度(回転前の基準).
     private bool isGame;     //本編を流すか.
+    private bool isStopped;  //新しく出すのをやめたか.
 
     //出した物と、パターンの終わりの角度.
     private readonly Queue<(float endAngle, List<GameObject> objects)> spawned = new();
+
+    /// <summary>
+    /// 出した物が全部消えたか.
+    /// </summary>
+    public bool IsEmpty => spawned.Count == 0;
 
     private void Start()
     {
@@ -60,12 +66,31 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
+    /// 新しく出すのをやめる(出ている物は流し続ける).
+    /// </summary>
+    public void StopSpawn()
+    {
+        isStopped = true;
+    }
+
+    /// <summary>
+    /// 出ている物を全部消す.
+    /// </summary>
+    public void Clear()
+    {
+        while (spawned.Count > 0)
+        {
+            RemoveOldest();
+        }
+    }
+
+    /// <summary>
     /// 前が空いた分だけ、抽選して出す.
     /// </summary>
     private void SpawnAhead()
     {
         PatternGizmo[] targets = isGame ? patterns : titlePatterns;
-        if (targets.Length == 0) return;
+        if (isStopped || targets.Length == 0) return;
 
         while (nextAngle - planet.Angle <= spawnAngle)
         {
@@ -80,10 +105,18 @@ public class PatternSpawner : MonoBehaviour
     {
         while (spawned.Count > 0 && spawned.Peek().endAngle - planet.Angle < -removeAngle)
         {
-            foreach (GameObject target in spawned.Dequeue().objects)
-            {
-                Destroy(target);
-            }
+            RemoveOldest();
+        }
+    }
+
+    /// <summary>
+    /// 一番古いパターンを消す.
+    /// </summary>
+    private void RemoveOldest()
+    {
+        foreach (GameObject target in spawned.Dequeue().objects)
+        {
+            Destroy(target);
         }
     }
 
