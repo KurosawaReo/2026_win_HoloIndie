@@ -806,8 +806,8 @@ MonoBehaviour:
   countTime: 0.8
   interval: 0.25
   totalInterval: 0.3
-  jumpRate: 0.3
-  jumpDelay: 0.1
+  jumpRate: 0.2
+  jumpDelay: 0.08
   hopHeight: 30
 --- !u!114 &774861153
 MonoBehaviour:

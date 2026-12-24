@@ -10,7 +10,8 @@ using UnityEngine;
 public class Obstacle : StageObjectBase
 {
 	[Header("- param -")]
-	[SerializeField] private int penalty = 50; //ぶつかった時の減点.
+	[SerializeField] private bool isKnockBack = true; //ぶつかった時に怯ませるか.
+	[SerializeField, Min(0)] private int penalty = 50; //ぶつかった時の減点(0なら引かない).
 
 	private Planet planet;
 	private Player player;
@@ -23,14 +24,16 @@ public class Obstacle : StageObjectBase
 
 	protected override void OnHit()
 	{
-		ScoreManager.AddPenalty(penalty);
+		if (penalty > 0) ScoreManager.Add(-penalty);
+		if (!isKnockBack) return;
+
 		KnockBack();
 		if (player != null && player.TryGetComponent(out BounceEffect bounce)) bounce.Play();
 	}
 
 	private void OnTriggerStay(Collider other)
 	{
-		if (other.GetComponentInParent<Ball>() == null) return;
+		if (!isKnockBack || other.GetComponentInParent<Ball>() == null) return;
 
 		KnockBack(); //重なっている間は押し戻し続ける(めり込み対策).
 	}

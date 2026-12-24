@@ -1394,9 +1394,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScoreView
   scoreText: {fileID: 888722389}
   duration: 0.4
-  jumpRate: 0.3
-  jumpDelay: 0.1
-  effectColor: {r: 1, g: 0.45882356, b: 0.9607844, a: 1}
+  jumpRate: 0.2
+  jumpDelay: 0.08
+  effectColor: {r: 1, g: 0.54905653, b: 0.96568906, a: 1}
+  penaltyColor: {r: 1, g: 0.54901963, b: 0.54901963, a: 1}
 --- !u!1 &954030077
 GameObject:
   m_ObjectHideFlags: 0

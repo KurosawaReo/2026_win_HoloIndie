@@ -39,7 +39,7 @@ public class ResultView : MonoBehaviour
 	[SerializeField] private float countTime = 0.4f;     //数字が増える秒数.
 	[SerializeField] private float interval = 0.1f;      //次の行までの間.
 	[SerializeField] private float totalInterval = 0.3f; //ごうけい前の間.
-	[SerializeField] private float jumpRate = 0.3f;      //数字が跳ねる高さ.
+	[SerializeField] private float jumpRate = 0.15f;      //数字が跳ねる高さ.
 	[SerializeField] private float jumpDelay = 0.1f;     //次の数字が跳ねるまでのずれ.
 	[SerializeField] private float hopHeight = 30.0f;    //キャラが跳ねる高さ.
 
@@ -77,7 +77,7 @@ public class ResultView : MonoBehaviour
 	/// </summary>
 	private IEnumerator Play()
 	{
-		int[] points = { ScoreManager.Score, ScoreManager.Penalty, ScoreManager.Total };
+		int[] points = { ScoreManager.Earned, ScoreManager.Penalty, ScoreManager.Score };
 		int count = Mathf.Min(rows.Length, points.Length);
 
 		yield return Animate(panelTime, rate =>

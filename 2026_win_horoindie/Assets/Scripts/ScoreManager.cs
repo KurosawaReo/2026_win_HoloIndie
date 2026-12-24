@@ -18,14 +18,14 @@ public static class ScoreManager
 	public static int Score { get; private set; }
 
 	/// <summary>
-	/// おじゃまで引かれる点数の合計.
+	/// 減点を除いた、稼いだ点数の合計.
 	/// </summary>
-	public static int Penalty { get; private set; }
+	public static int Earned { get; private set; }
 
 	/// <summary>
-	/// ペナルティを引いた最終点.
+	/// 実際に引かれた点数の合計.
 	/// </summary>
-	public static int Total => Math.Max(Score - Penalty, 0);
+	public static int Penalty { get; private set; }
 
 	/// <summary>
 	/// 画面に出す形のスコア(00000).
@@ -41,27 +41,23 @@ public static class ScoreManager
 	}
 
 	/// <summary>
-	/// スコアが変わった時の通知.
+	/// スコアが変わった時の通知(加えた点数を渡す).
 	/// </summary>
-	public static event Action Changed;
+	public static event Action<int> Changed;
 
 	/// <summary>
-	/// スコアを加える.
+	/// スコアを加える(マイナスなら減点).
 	/// </summary>
 	public static void Add(int point)
 	{
-		Score += point;
-		if (Score > MAX_SCORE) Score = MAX_SCORE;
-		if (Score < 0) Score = 0; //減点しても0より下げない.
-		Changed?.Invoke();
-	}
+		int before = Score;
+		Score = Math.Clamp(Score + point, 0, MAX_SCORE); //減点しても0より下げない.
 
-	/// <summary>
-	/// ペナルティを加える(リザルトで引く).
-	/// </summary>
-	public static void AddPenalty(int point)
-	{
-		Penalty = Math.Min(Penalty + point, MAX_SCORE);
+		int difference = Score - before;
+		if (difference > 0) Earned += difference;
+		else Penalty -= difference;
+
+		Changed?.Invoke(point);
 	}
 
 	/// <summary>
@@ -70,7 +66,8 @@ public static class ScoreManager
 	public static void Reset()
 	{
 		Score = 0;
+		Earned = 0;
 		Penalty = 0;
-		Changed?.Invoke();
+		Changed?.Invoke(0);
 	}
 }
