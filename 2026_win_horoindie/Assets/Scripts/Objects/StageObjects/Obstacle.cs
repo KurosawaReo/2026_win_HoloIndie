@@ -12,9 +12,10 @@ public class Obstacle : StageObjectBase
 	[Header("- param -")]
 	[SerializeField] private bool isKnockBack = true; //ぶつかった時に怯ませるか.
 	[SerializeField, Min(0)] private int penalty = 50; //ぶつかった時の減点(0なら引かない).
+	[SerializeField, Min(0.1f)] protected float stunPower = 1.0f; //怯みの強さ(下がる速さと長さの倍率).
 
 	private Planet planet;
-	private Player player;
+	protected Player player;
 
 	public override void Setup(Planet targetPlanet, Player targetPlayer)
 	{
@@ -25,6 +26,16 @@ public class Obstacle : StageObjectBase
 	protected override bool CanHit => false; //触れた通知ではなく, 止められた時に反応する.
 
 	/// <summary>
+	/// 今はすり抜けられるか.
+	/// </summary>
+	public virtual bool IsPassable => false;
+
+	/// <summary>
+	/// 当たって怯んでいる間, すり抜けを許すか.
+	/// </summary>
+	protected virtual bool CanPassOnStun => false;
+
+	/// <summary>
 	/// 大玉を止めた時の反応(立ち直るまでは止めるだけ).
 	/// </summary>
 	public void Touch()
@@ -33,7 +44,7 @@ public class Obstacle : StageObjectBase
 		{
 			if (planet.IsKnockedBack) return;
 
-			planet.StartStun();
+			planet.StartStun(stunPower, CanPassOnStun);
 		}
 
 		Hit();
@@ -48,13 +59,13 @@ public class Obstacle : StageObjectBase
 	/// <summary>
 	/// 大玉を後ろと横へはじく.
 	/// </summary>
-	private void KnockBack()
+	protected virtual void KnockBack()
 	{
 		if (planet != null) planet.KnockBack();
 		if (player == null) return;
 
 		float scale = planet != null ? planet.StunScale : 1.0f;
 		player.KnockBack(transform.position.x, scale);
-		if (player.TryGetComponent(out BounceEffect bounce)) bounce.Play(scale);
+		player.Bounce(scale);
 	}
 }

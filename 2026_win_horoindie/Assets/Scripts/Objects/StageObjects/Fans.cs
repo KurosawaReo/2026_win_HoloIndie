@@ -1,6 +1,6 @@
 /*
 	- Fans.cs -
-	惑星に沿って手前へ迫ってくる障害物。ぶつかった時の反応は、障害物と同じ。
+	惑星に沿って手前へ迫ってくる障害物。当たると真上に跳ね上げ、立ち直るまではすり抜ける。
 */
 using UnityEngine;
 
@@ -12,8 +12,21 @@ public class Fans : Obstacle
 	[Header("- move -")]
 	[SerializeField, Min(0)] private float moveSpeed = 5.0f; //手前へ進む速さ.
 
+	[Header("- jump -")]
+	[SerializeField, Min(0)] private float jumpHeight = 2.0f;  //跳ね上がる高さ.
+	[SerializeField, Min(0.1f)] private float jumpTime = 0.7f; //着地するまでの秒数.
+
 	private Planet planet;
 	private Ball ball; //ぶつかる相手.
+
+	public override bool IsPassable => planet != null && planet.IsPassing;
+
+	protected override bool CanPassOnStun => true;
+
+	public Fans()
+	{
+		stunPower = 1.5f; //障害物より強めを初期値にする.
+	}
 
 	public override void Setup(Planet targetPlanet, Player targetPlayer)
 	{
@@ -27,6 +40,15 @@ public class Fans : Obstacle
 		if (planet == null || ball == null) return;
 
 		Advance();
+	}
+
+	/// <summary>
+	/// 惑星を止めて, 大玉を真上に跳ね上げる.
+	/// </summary>
+	protected override void KnockBack()
+	{
+		if (planet != null) planet.Halt(jumpTime);
+		if (player != null) player.Jump(jumpHeight, jumpTime);
 	}
 
 	/// <summary>

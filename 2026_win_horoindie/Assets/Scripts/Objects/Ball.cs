@@ -17,6 +17,7 @@ public class Ball : MonoBehaviour
 
 	private float rollAngle;          //前に転がった角度.
 	private float heading;            //左右の向き.
+	private float flipAngle;          //宙返りの角度.
 	private Quaternion startRotation; //シーンに置いた向き.
 	private Transform body;           //判定の基準(つぶれ演出の影響を受けない).
 	private Vector3 bodyOffset;       //基準から中心までのずれ.
@@ -65,7 +66,7 @@ public class Ball : MonoBehaviour
 			if (gap >= allowed) continue;
 
 			Obstacle target = hit.collider.GetComponentInParent<Obstacle>();
-			if (target == null) continue;
+			if (target == null || target.IsPassable) continue;
 
 			allowed = gap; //一番手前で止める.
 			obstacle = target;
@@ -93,13 +94,23 @@ public class Ball : MonoBehaviour
 	}
 
 	/// <summary>
-	/// 前への回転に、左右の向きを重ねる.
+	/// 宙返りの角度を決める.
+	/// </summary>
+	public void Flip(float angle)
+	{
+		flipAngle = angle;
+		ApplyRotation();
+	}
+
+	/// <summary>
+	/// 前への回転に、左右の向きと宙返りを重ねる.
 	/// </summary>
 	private void ApplyRotation()
 	{
 		Quaternion turn = Quaternion.Euler(0.0f, heading, 0.0f);
 		Quaternion roll = Quaternion.AngleAxis(rollAngle, Planet.ROLL_AXIS);
-		transform.rotation = turn * roll * startRotation;
+		Quaternion flip = Quaternion.AngleAxis(flipAngle, Planet.ROLL_AXIS);
+		transform.rotation = flip * turn * roll * startRotation;
 	}
 
 	/// <summary>

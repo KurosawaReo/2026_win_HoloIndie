@@ -10,7 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 34692574023866781}
   - component: {fileID: 5094643686544451447}
-  - component: {fileID: -403901504306517689}
+  - component: {fileID: 4497307274198106057}
+  - component: {fileID: 7208194433593329278}
   m_Layer: 0
   m_Name: Obst_Fan
   m_TagString: Untagged
@@ -83,7 +84,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &-403901504306517689
+--- !u!65 &4497307274198106057
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2179387840529247252}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.9475704, y: 0.3035053, z: 0.4268415}
+  m_Center: {x: 0.0015512407, y: 0.14610884, z: -0.0007095635}
+--- !u!114 &7208194433593329278
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -92,13 +114,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 2179387840529247252}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d65eebd13ae80f4e91561a3eeae3d7c, type: 3}
+  m_Script: {fileID: 11500000, guid: 6ee60a8a83bd45f4cb7b530440aa7c8b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Obstacle
-  model: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::Fans
+  model: {fileID: 1019660074742350539}
   seName: 
   isKnockBack: 1
   penalty: 50
+  stunPower: 2
+  moveSpeed: 5
+  jumpHeight: 3
+  jumpTime: 0.7
 --- !u!1001 &525040346286787225
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -167,11 +193,17 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 358949890301575320, guid: 14b3f4fa853088c479698e181b379de2, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 14b3f4fa853088c479698e181b379de2, type: 3}
+--- !u!1 &1019660074742350539 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 680006187307403346, guid: 14b3f4fa853088c479698e181b379de2, type: 3}
+  m_PrefabInstance: {fileID: 525040346286787225}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8703611148131152499 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9187379869436131562, guid: 14b3f4fa853088c479698e181b379de2, type: 3}

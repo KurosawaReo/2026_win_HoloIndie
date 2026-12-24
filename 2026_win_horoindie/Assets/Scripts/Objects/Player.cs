@@ -26,9 +26,12 @@ public class Player : MonoBehaviour
 	[SerializeField] private float returnSmoothTime = 0.5f; //中央へ戻るのにかける秒数の目安.
 	[SerializeField, Range(0.0f, 1.0f)] private float stunControl = 0.2f; //怯んだ直後に動ける割合.
 	[SerializeField] private float stunTime = 0.6f; //元の動きに戻るまでの秒数.
+	[SerializeField, Min(0)] private float landPower = 1.8f; //着地で弾む強さの倍率.
+	[SerializeField, Min(0.1f)] private float landScale = 1.3f; //着地の揺れの長さの倍率.
 
 	private float sidePosition; //初期位置からのずれ.
 	private Vector3 startPosition; //シーンに置いた位置.
+	private Quaternion startRotation; //シーンに置いた向き.
 	private float heading; //今の左右の向き.
 	private float pushVelocity; //はじかれた勢い.
 	private float moveVelocity; //入力で動く今の速さ(慣性).
@@ -37,22 +40,33 @@ public class Player : MonoBehaviour
 	private float returnVelocity; //中央へ戻る今の速さ.
 	private float stunRecovery = 1.0f; //怯みからの立ち直り具合(1で元通り).
 	private float stunScale = 1.0f;    //今の怯みの長さの倍率.
+	private float jumpHeight;          //今のジャンプの高さ.
+	private float jumpDuration;        //今のジャンプの秒数.
+	private float jumpElapsed;         //跳ねてからの秒数.
 
 	/// <summary>
 	/// 入力を受け付けるか.
 	/// </summary>
 	public bool CanControl { get; set; } = true;
 
+	/// <summary>
+	/// 跳ねて浮いている間か.
+	/// </summary>
+	private bool IsJumping => jumpElapsed < jumpDuration;
+
 	private void Start()
 	{
 		startPosition = transform.position; //左右移動の基準を覚える.
+		startRotation = transform.rotation;
 		moveAction = InputSystem.actions.FindAction("Player/Move"); //キーボードとコントローラ共通.
 		ball.SetBody(transform);
 	}
 
 	private void Update()
 	{
+		transform.rotation = startRotation; //前のフレームの回転を戻す.
 		Turn(Move()); //移動して、動いた方向へ傾ける.
+		Flip();
 	}
 
 	/// <summary>
@@ -67,6 +81,56 @@ public class Player : MonoBehaviour
 		returnTime = Time.time + returnDelay;
 		returnVelocity = 0.0f; //戻り始めは毎回ゆっくり.
 		stunRecovery = 0.0f;
+	}
+
+	/// <summary>
+	/// 真上に跳ね上げる.
+	/// </summary>
+	public void Jump(float height, float duration)
+	{
+		jumpHeight = height;
+		jumpDuration = duration;
+		jumpElapsed = 0.0f;
+		moveVelocity = 0.0f; //空中では横に動かさない.
+		pushVelocity = 0.0f;
+		returnVelocity = 0.0f;
+		Bounce(1.0f);
+	}
+
+	/// <summary>
+	/// ぼよんと弾ませる.
+	/// </summary>
+	public void Bounce(float scale, float power = 1.0f)
+	{
+		if (TryGetComponent(out BounceEffect bounce)) bounce.Play(scale, power);
+	}
+
+	/// <summary>
+	/// ジャンプを進めて, 今の高さを返す(着地した時は弾む).
+	/// </summary>
+	private float JumpOffset()
+	{
+		if (!IsJumping) return 0.0f;
+
+		jumpElapsed += Time.deltaTime;
+		if (!IsJumping)
+		{
+			Bounce(landScale, landPower);
+			return 0.0f;
+		}
+
+		float rate = jumpElapsed / jumpDuration;
+		return jumpHeight * 4.0f * rate * (1.0f - rate); //放物線.
+	}
+
+	/// <summary>
+	/// ジャンプ中に, 大玉ごと前方宙返りさせる.
+	/// </summary>
+	private void Flip()
+	{
+		float angle = IsJumping ? 360.0f * Mathf.SmoothStep(0.0f, 1.0f, jumpElapsed / jumpDuration) : 0.0f; //回り始めと終わりはゆっくり.
+		transform.RotateAround(ball.transform.position, Planet.ROLL_AXIS, angle);
+		ball.Flip(angle); //大玉は向きを直接決めるので, 回転を伝える.
 	}
 
 	/// <summary>
@@ -86,7 +150,7 @@ public class Player : MonoBehaviour
 		if (Mathf.Abs(sidePosition) >= moveRange) moveVelocity = 0.0f; //端では勢いを残さない.
 		if (!CanControl && Time.time >= returnTime) sidePosition = Mathf.SmoothDamp(sidePosition, 0.0f, ref returnVelocity, returnSmoothTime);
 		StopAtObstacle(previous);
-		transform.position = startPosition + Vector3.right * sidePosition; //実際に大玉を動かす.
+		transform.position = startPosition + Vector3.right * sidePosition + Vector3.up * JumpOffset(); //実際に大玉を動かす.
 
 		if (sidePosition == previous) return 0.0f; //端で止まった時は傾けない.
 
@@ -122,7 +186,7 @@ public class Player : MonoBehaviour
 	/// </summary>
 	private float InputSide()
 	{
-		if (!CanControl) return 0.0f;
+		if (!CanControl || IsJumping) return 0.0f;
 
 		return moveAction.ReadValue<Vector2>().x; //上下は使わない(スティックは倒し具合も反映).
 	}

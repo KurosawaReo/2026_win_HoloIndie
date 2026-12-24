@@ -96,7 +96,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d65eebd13ae80f4e91561a3eeae3d7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Obstacle
-  model: {fileID: 0}
+  model: {fileID: 4395844770558856833}
   seName: 
   isKnockBack: 1
   penalty: 10
@@ -194,6 +194,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a7fa9cdcc1153c14a88ca14bb2c5940c, type: 3}
+--- !u!1 &4395844770558856833 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7232533265127913720, guid: a7fa9cdcc1153c14a88ca14bb2c5940c, type: 3}
+  m_PrefabInstance: {fileID: 6439640764259399289}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6986933002272839404 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4154748382518403221, guid: a7fa9cdcc1153c14a88ca14bb2c5940c, type: 3}

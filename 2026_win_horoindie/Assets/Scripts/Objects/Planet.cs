@@ -23,6 +23,9 @@ public class Planet : MonoBehaviour
 	private float groundRadius; //回転の中心から地面までの距離.
 	private float speed;        //今の速さ(マイナスは後退).
 	private float recoverTime;  //立ち直る時刻.
+	private float haltTime;     //進みを再開する時刻.
+	private float stunPower = 1.0f; //今の怯みの強さ.
+	private bool isPassStun;        //すり抜けを許す怯みか.
 
 	/// <summary>
 	/// 進む速さの倍率(タイトル中などに下げる).
@@ -30,9 +33,9 @@ public class Planet : MonoBehaviour
 	public float SpeedRate { get; set; } = 1.0f;
 
 	/// <summary>
-	/// 怯み全体の長さの倍率.
+	/// 今の怯み全体の長さの倍率.
 	/// </summary>
-	public float StunScale => stunScale;
+	public float StunScale => stunScale * stunPower;
 
 	/// <summary>
 	/// 開始から回った角度(後退した分は減る).
@@ -43,6 +46,11 @@ public class Planet : MonoBehaviour
 	/// 当たってから, 立ち直るまでの間か.
 	/// </summary>
 	public bool IsKnockedBack => Time.time < recoverTime;
+
+	/// <summary>
+	/// 迫ってくる相手を, すり抜けられる間か.
+	/// </summary>
+	public bool IsPassing => isPassStun && IsKnockedBack;
 
 	/// <summary>
 	/// 通常の速さで, 1秒に回る角度.
@@ -63,9 +71,11 @@ public class Planet : MonoBehaviour
 	/// <summary>
 	/// 立ち直るまでの時間を数え始める(止められても延びない).
 	/// </summary>
-	public void StartStun()
+	public void StartStun(float power, bool canPass)
 	{
-		recoverTime = Time.time + (knockSpeed + moveSpeed) / recoverPower * stunScale; //下がってから元の速さに戻るまで.
+		stunPower = power;
+		isPassStun = canPass;
+		recoverTime = Time.time + (knockSpeed * stunPower + moveSpeed) / recoverPower * StunScale; //下がってから元の速さに戻るまで.
 	}
 
 	/// <summary>
@@ -73,7 +83,17 @@ public class Planet : MonoBehaviour
 	/// </summary>
 	public void KnockBack()
 	{
-		speed = -knockSpeed;
+		speed = -knockSpeed * stunPower;
+	}
+
+	/// <summary>
+	/// 指定の秒数だけ止め, その後ゆっくり進み直す.
+	/// </summary>
+	public void Halt(float time)
+	{
+		speed = 0.0f;
+		haltTime = Time.time + time;
+		recoverTime = haltTime + moveSpeed / recoverPower * StunScale; //元の速さに戻るまで.
 	}
 
 	/// <summary>
@@ -100,8 +120,9 @@ public class Planet : MonoBehaviour
 	/// </summary>
 	private void Advance()
 	{
-		float power = IsKnockedBack ? recoverPower / stunScale : recoverPower; //怯み中はゆっくり戻る.
-		speed = Mathf.MoveTowards(speed, moveSpeed * SpeedRate, power * Time.deltaTime);
+		float power = IsKnockedBack ? recoverPower / StunScale : recoverPower; //怯み中はゆっくり戻る.
+		float goal = Time.time < haltTime ? 0.0f : moveSpeed * SpeedRate; //停止中は進まない.
+		speed = Mathf.MoveTowards(speed, goal, power * Time.deltaTime);
 		float distance = ball.LimitMove(Vector3.forward, speed * Time.deltaTime, out Obstacle obstacle);
 		if (obstacle != null) Stop(obstacle);
 
