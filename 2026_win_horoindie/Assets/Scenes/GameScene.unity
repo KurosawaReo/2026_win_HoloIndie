@@ -2413,6 +2413,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 178327981}
     m_Modifications:
+    - target: {fileID: 2808083841875011691, guid: 72033739750c13c44b3e51a97181c84a, type: 3}
+      propertyPath: planet
+      value: 
+      objectReference: {fileID: 1618054632}
     - target: {fileID: 4368276644510421072, guid: 72033739750c13c44b3e51a97181c84a, type: 3}
       propertyPath: m_Name
       value: Player

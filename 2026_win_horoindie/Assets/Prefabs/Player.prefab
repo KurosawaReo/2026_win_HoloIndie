@@ -66,6 +66,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f0ff8de528729940ab22d6c8f278b7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BounceEffect
+  planet: {fileID: 0}
+  ball: {fileID: 2428993066572081503}
   strength: 0.35
   duration: 0.7
   count: 2.5
