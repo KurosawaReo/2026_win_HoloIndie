@@ -25,6 +25,8 @@ public class Obstacle : StageObjectBase
 
 	protected override Se HitSe => Se.Obstacle;
 
+	protected override bool CanPlaySe => player == null || player.CanControl; //タイトル中は鳴らさない.
+
 	protected override bool CanHit => false; //触れた通知ではなく, 止められた時に反応する.
 
 	/// <summary>

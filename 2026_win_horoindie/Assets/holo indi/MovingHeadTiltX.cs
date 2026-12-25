@@ -1,3 +1,10 @@
+/*
+	- MovingHeadTiltX.cs -
+	ムービングライトの首を、角度1と角度2の間で振る。
+*/
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 using UnityEngine;
 using System.Reflection;
 
@@ -9,11 +16,20 @@ public sealed class MovingHeadTiltX : MonoBehaviour
 {
     [Tooltip("任意。自動検索できないときだけ、このheadをTilt Pivotに設定したMovingLightControllerを指定")]
     public MonoBehaviour controller;
-    [Range(0f,45f)] public float amplitude = 10f;
-    [Min(0.1f)] public float periodSeconds = 4f;
-    public bool invert;
+    [Header("- angle -\n置いた向きを0度とする")]
+    [Range(-180f, 180f)] public float angle1 = -10f;
+    [Range(-180f, 180f)] public float angle2 = 10f;
+    [Tooltip("角度1と角度2を往復する。オフなら角度1で止まる")]
     public bool autoSwing = true;
-    [Range(-45f,45f)] public float manualOffset;
+    [Tooltip("1往復の秒数")]
+    [Min(0.1f)] public float periodSeconds = 4f;
+
+    [Header("- gizmo -\n選択中だけ表示")]
+    [Tooltip("線の長さ")]
+    [SerializeField, Min(0.1f)] private float gizmoLength = 20f;
+    [Tooltip("子にLightがない時に使う、光の向き")]
+    [SerializeField] private Vector3 beamAxis = Vector3.up;
+
     Quaternion rest;
     MonoBehaviour driver;
     FieldInfo tilt;
@@ -69,8 +85,7 @@ public sealed class MovingHeadTiltX : MonoBehaviour
     void Update()
     {
         if (!activeControl) return;
-        float a=autoSwing ? amplitude*Mathf.Sin(2f*Mathf.PI*Time.time/Mathf.Max(0.1f,periodSeconds)) : manualOffset;
-        if (invert) a=-a;
+        float a=CurrentAngle();
         if (!viaDriver)
         {
             transform.localRotation=rest*Quaternion.AngleAxis(a,Vector3.right);
@@ -95,5 +110,49 @@ public sealed class MovingHeadTiltX : MonoBehaviour
         else if (driver && sent && Mathf.Abs((float)tilt.GetValue(driver)-last)<0.001f)
             setAngles((float)pan.GetValue(driver),origin);
         activeControl=false;
+    }
+
+    /// <summary>
+    /// 今の角度を返す(往復の端はゆっくり).
+    /// </summary>
+    float CurrentAngle()
+    {
+        if (!autoSwing) return angle1;
+
+        float rate=0.5f-0.5f*Mathf.Cos(2f*Mathf.PI*Time.time/Mathf.Max(0.1f,periodSeconds));
+        return Mathf.Lerp(angle1,angle2,rate);
+    }
+
+    /// <summary>
+    /// 角度1(水色), 角度2(黄色), 振れる範囲(白)を表示する.
+    /// </summary>
+    void OnDrawGizmosSelected()
+    {
+        Light beam=GetComponentInChildren<Light>();
+        Vector3 local=beam ? transform.InverseTransformDirection(beam.transform.forward) : beamAxis.normalized;
+        Quaternion baseRotation=Application.isPlaying && activeControl ? rest : transform.localRotation;
+        if (transform.parent) baseRotation=transform.parent.rotation*baseRotation;
+
+        Vector3 Point(float angle) => transform.position+baseRotation*Quaternion.AngleAxis(angle,Vector3.right)*local*gizmoLength;
+
+        DrawAngle(Point(angle1),Color.cyan,$"角度1: {angle1:0}");
+        DrawAngle(Point(angle2),Color.yellow,$"角度2: {angle2:0}");
+
+        const int STEP=24; //弧の分割数.
+        Gizmos.color=Color.white;
+        for (int i=0;i<STEP;i++)
+            Gizmos.DrawLine(Point(Mathf.Lerp(angle1,angle2,(float)i/STEP)),Point(Mathf.Lerp(angle1,angle2,(i+1f)/STEP)));
+    }
+
+    /// <summary>
+    /// 1本の線と名前を表示する.
+    /// </summary>
+    void DrawAngle(Vector3 end,Color color,string label)
+    {
+        Gizmos.color=color;
+        Gizmos.DrawLine(transform.position,end);
+#if UNITY_EDITOR
+        Handles.Label(end,label);
+#endif
     }
 }

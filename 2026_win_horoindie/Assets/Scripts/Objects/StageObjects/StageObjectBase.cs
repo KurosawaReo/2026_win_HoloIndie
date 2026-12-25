@@ -27,6 +27,11 @@ public abstract class StageObjectBase : MonoBehaviour
 	protected abstract Se HitSe { get; }
 
 	/// <summary>
+	/// 今は効果音を鳴らすか(子で変えられる).
+	/// </summary>
+	protected virtual bool CanPlaySe => true;
+
+	/// <summary>
 	/// 触れただけで反応するか(子で変えられる).
 	/// </summary>
 	protected virtual bool CanHit => true;
@@ -57,7 +62,7 @@ public abstract class StageObjectBase : MonoBehaviour
 	protected void Hit()
 	{
 		OnHit();
-		SoundManager.PlaySe(HitSe);
+		if (CanPlaySe) SoundManager.PlaySe(HitSe);
 	}
 
 	/// <summary>

@@ -33,6 +33,8 @@ public class ResultView : MonoBehaviour
 	[Header("- param -")]
 	[SerializeField] private float startDelay = 0.5f;    //画面が明けるのを待つ秒数.
 	[SerializeField] private float startScale = 0.9f;    //出る前の大きさ.
+	[SerializeField] private float characterTime = 0.6f;  //キャラが登場する秒数.
+	[SerializeField] private float characterRise = 100.0f; //キャラが下から出てくる距離.
 	[SerializeField] private float panelTime = 0.2f;     //画面とボタンが出る秒数.
 	[SerializeField] private float slideTime = 0.15f;    //見出しが入る秒数.
 	[SerializeField] private float slideDistance = 30.0f; //見出しが入る距離.
@@ -42,10 +44,14 @@ public class ResultView : MonoBehaviour
 	[SerializeField] private float jumpRate = 0.15f;      //数字が跳ねる高さ.
 	[SerializeField] private float jumpDelay = 0.1f;     //次の数字が跳ねるまでのずれ.
 	[SerializeField] private float hopHeight = 30.0f;    //キャラが跳ねる高さ.
+	[SerializeField, Min(0)] private float squashRate = 0.2f; //着地でつぶれる強さ(0ならつぶれない).
 
 	private CanvasGroup panelGroup;  //画面全体の透明度.
 	private CanvasGroup buttonGroup; //ボタンの透明度.
-	private Vector2 characterPosition;
+	private Vector2 characterPosition; //キャラの元の位置.
+	private Vector3 characterScale;    //キャラの元の大きさ.
+	private CanvasGroup characterGroup; //キャラの透明度.
+	private float characterRate;        //登場の進み具合(0～1).
 	private Vector3 panelScale;  //画面の元の大きさ.
 	private Vector3 buttonScale; //ボタンの元の大きさ.
 	private float hopScale = 1.0f; //喜ぶ時は大きく跳ねる.
@@ -53,6 +59,9 @@ public class ResultView : MonoBehaviour
 	private void Awake()
 	{
 		characterPosition = character.anchoredPosition;
+		characterScale = character.localScale;
+		characterGroup = GetGroup(character);
+		characterGroup.alpha = 0.0f;
 		panelScale = panel.localScale;
 		buttonScale = backButton.transform.localScale;
 		panelGroup = Hide(panel);
@@ -85,6 +94,7 @@ public class ResultView : MonoBehaviour
 		int count = Mathf.Min(rows.Length, points.Length);
 
 		yield return new WaitForSeconds(startDelay);
+		StartCoroutine(AppearCharacter()); //画面と同時に出す.
 		yield return Appear(panel, panelGroup, panelScale);
 
 		for (int i = 0; i < count; i++)
@@ -106,11 +116,21 @@ public class ResultView : MonoBehaviour
 	}
 
 	/// <summary>
+	/// 透明度を変える部品を用意する.
+	/// </summary>
+	private CanvasGroup GetGroup(RectTransform target)
+	{
+		if (!target.TryGetComponent(out CanvasGroup group)) group = target.gameObject.AddComponent<CanvasGroup>();
+
+		return group;
+	}
+
+	/// <summary>
 	/// 少し小さく透明な状態にする.
 	/// </summary>
 	private CanvasGroup Hide(RectTransform target)
 	{
-		if (!target.TryGetComponent(out CanvasGroup group)) group = target.gameObject.AddComponent<CanvasGroup>();
+		CanvasGroup group = GetGroup(target);
 
 		target.localScale *= startScale;
 		group.alpha = 0.0f;
@@ -127,6 +147,18 @@ public class ResultView : MonoBehaviour
 			float ease = EaseOut(rate);
 			target.localScale = endScale * Mathf.Lerp(startScale, 1.0f, ease);
 			group.alpha = ease;
+		});
+	}
+
+	/// <summary>
+	/// キャラを, 透明な状態から浮き上がらせる.
+	/// </summary>
+	private IEnumerator AppearCharacter()
+	{
+		return Animate(characterTime, rate =>
+		{
+			characterRate = EaseOut(rate);
+			characterGroup.alpha = characterRate;
 		});
 	}
 
@@ -188,10 +220,13 @@ public class ResultView : MonoBehaviour
 	private void HopCharacter()
 	{
 		float height = Mathf.Abs(Mathf.Sin(Time.time * 4.0f)); //0が着地.
-		float squash = Mathf.Max(0.0f, 0.3f - height) * 0.6f;
+		float squash = Mathf.Max(0.0f, 0.3f - height) * squashRate;
 
-		character.anchoredPosition = characterPosition + Vector2.up * (height * hopHeight * hopScale);
-		character.localScale = new Vector3(1.0f + squash, 1.0f - squash, 1.0f);
+		float hop = height * hopHeight * hopScale * characterRate; //登場しながら, 跳ね始める.
+		float sink = (1.0f - characterRate) * characterRise;       //登場前は下にずらす.
+
+		character.anchoredPosition = characterPosition + Vector2.up * (hop - sink);
+		character.localScale = Vector3.Scale(characterScale, new Vector3(1.0f + squash, 1.0f - squash, 1.0f)); //元の大きさを基準につぶす.
 	}
 
 }

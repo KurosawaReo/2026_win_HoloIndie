@@ -153,6 +153,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: light new (7)
       objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2133,6 +2149,26 @@ PrefabInstance:
       propertyPath: m_Name
       value: light new (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: amplitude
+      value: 49.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2210,6 +2246,22 @@ PrefabInstance:
     - target: {fileID: 3734566735675060195, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
       propertyPath: m_Name
       value: light new (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2600,6 +2652,22 @@ PrefabInstance:
     - target: {fileID: 3734566735675060195, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
       propertyPath: m_Name
       value: light new (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425536608010967051, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle1
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 6613534919504547175, guid: c4e9ad38493419346a7b4c0448c0bcb2, type: 3}
+      propertyPath: angle2
+      value: 90
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

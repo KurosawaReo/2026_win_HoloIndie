@@ -24,6 +24,7 @@ public enum Se
 	Coin,     //コインを取った.
 	Obstacle, //障害物に当たった.
 	Fans,     //ファンに当たった.
+	Land,     //ファンで飛んで着地した.
 	Row,      //リザルトの行が出る.
 	Total,    //リザルトの合計が出た.
 }
@@ -52,8 +53,10 @@ public class SoundManager : MonoBehaviour
 	[SerializeField] private AudioClip coinSe;
 	[Header("障害物")]
 	[SerializeField] private AudioClip obstacleSe;
-	[Header("ファン")]
+	[Header("ファンに当たった")]
 	[SerializeField] private AudioClip fansSe;
+	[Header("ファンで飛んで着地")]
+	[SerializeField] private AudioClip landSe;
 	[Header("リザルトの行")]
 	[SerializeField] private AudioClip rowSe;
 	[Header("リザルトの合計")]
@@ -134,6 +137,7 @@ public class SoundManager : MonoBehaviour
 			Se.Coin => coinSe,
 			Se.Obstacle => obstacleSe,
 			Se.Fans => fansSe,
+			Se.Land => landSe,
 			Se.Row => rowSe,
 			Se.Total => totalSe,
 			_ => null,

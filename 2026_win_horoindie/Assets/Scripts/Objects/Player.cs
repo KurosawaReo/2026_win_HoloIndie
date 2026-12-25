@@ -116,6 +116,7 @@ public class Player : MonoBehaviour
 		if (!IsJumping)
 		{
 			Bounce(landScale, landPower);
+			if (CanControl) SoundManager.PlaySe(Se.Land); //タイトル中は鳴らさない.
 			return 0.0f;
 		}
 
