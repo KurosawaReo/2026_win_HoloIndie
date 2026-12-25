@@ -1189,17 +1189,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundManager
   titleBgm: {fileID: 8300000, guid: 042a174ab5c40ec4ea6e070d00b807b8, type: 3}
+  titleBgmVolume: 0.5
   gameBgm: {fileID: 8300000, guid: da484bbee5c58f7409da5675d926bded, type: 3}
+  gameBgmVolume: 0.5
   resultBgm: {fileID: 8300000, guid: 251f0c983f71fd449a95b8730bdab077, type: 3}
+  resultBgmVolume: 0.5
   bgmVolume: 0.5
   startSe: {fileID: 8300000, guid: df57e9fc756b9824a90937bfc3d65df1, type: 3}
+  startSeVolume: 0.5
   backSe: {fileID: 8300000, guid: d8cc3e96ea9070745a5430dc7bd9fe05, type: 3}
+  backSeVolume: 0.5
   coinSe: {fileID: 8300000, guid: a8b440ee16e92d04fb045cae6b755d40, type: 3}
+  coinSeVolume: 0.5
   obstacleSe: {fileID: 8300000, guid: 7fc63df843cb009419399832587a3540, type: 3}
-  fansSe: {fileID: 0}
-  landSe: {fileID: 0}
+  obstacleSeVolume: 1
+  fansSe: {fileID: 8300000, guid: 3de59d48d2593ed4896e0b23396a0108, type: 3}
+  fansSeVolume: 0.5
+  landSe: {fileID: 8300000, guid: 7fc63df843cb009419399832587a3540, type: 3}
+  landSeVolume: 1
   rowSe: {fileID: 0}
+  rowSeVolume: 0.5
   totalSe: {fileID: 0}
+  totalSeVolume: 0.5
   seVolume: 1
 --- !u!1 &1037950531
 GameObject:

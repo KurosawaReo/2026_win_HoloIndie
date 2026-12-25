@@ -37,35 +37,47 @@ public class SoundManager : MonoBehaviour
 	[Header("- bgm -\n空欄なら鳴らさない")]
 	[Header("タイトル")]
 	[SerializeField] private AudioClip titleBgm;
+	[SerializeField, Range(0.0f, 1.0f)] private float titleBgmVolume = 1.0f;
 	[Header("ゲーム中")]
 	[SerializeField] private AudioClip gameBgm;
+	[SerializeField, Range(0.0f, 1.0f)] private float gameBgmVolume = 1.0f;
 	[Header("リザルト")]
 	[SerializeField] private AudioClip resultBgm;
-	[Header("曲の音量")]
+	[SerializeField, Range(0.0f, 1.0f)] private float resultBgmVolume = 1.0f;
+	[Header("BGM全体の音量")]
 	[SerializeField, Range(0.0f, 1.0f)] private float bgmVolume = 0.5f;
 
 	[Header("- se -\n空欄なら鳴らさない")]
 	[Header("スタートボタン")]
 	[SerializeField] private AudioClip startSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float startSeVolume = 1.0f;
 	[Header("タイトルへ戻るボタン")]
 	[SerializeField] private AudioClip backSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float backSeVolume = 1.0f;
 	[Header("コイン")]
 	[SerializeField] private AudioClip coinSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float coinSeVolume = 1.0f;
 	[Header("障害物")]
 	[SerializeField] private AudioClip obstacleSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float obstacleSeVolume = 1.0f;
 	[Header("ファンに当たった")]
 	[SerializeField] private AudioClip fansSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float fansSeVolume = 1.0f;
 	[Header("ファンで飛んで着地")]
 	[SerializeField] private AudioClip landSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float landSeVolume = 1.0f;
 	[Header("リザルトの行")]
 	[SerializeField] private AudioClip rowSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float rowSeVolume = 1.0f;
 	[Header("リザルトの合計")]
 	[SerializeField] private AudioClip totalSe;
-	[Header("効果音の音量")]
+	[SerializeField, Range(0.0f, 1.0f)] private float totalSeVolume = 1.0f;
+	[Header("SE全体の音量")]
 	[SerializeField, Range(0.0f, 1.0f)] private float seVolume = 1.0f;
 
 	private AudioSource bgmSource;
 	private AudioSource seSource;
+	private Bgm currentBgm; //流している曲(音量の反映に使う).
 
 	/// <summary>
 	/// どこからでも呼べる本体.
@@ -92,15 +104,36 @@ public class SoundManager : MonoBehaviour
 	}
 
 	/// <summary>
+	/// 再生中にInspectorで変えた音量を, すぐ反映する.
+	/// </summary>
+	private void OnValidate()
+	{
+		if (bgmSource == null) return; //再生中の本体だけ.
+
+		ApplyBgmVolume();
+		seSource.volume = seVolume;
+	}
+
+	/// <summary>
+	/// 全体と曲ごとの音量をかけて反映する.
+	/// </summary>
+	private void ApplyBgmVolume()
+	{
+		bgmSource.volume = bgmVolume * GetBgm(currentBgm).volume;
+	}
+
+	/// <summary>
 	/// 種類を指定してBGMを流す.
 	/// </summary>
 	public static void PlayBgm(Bgm bgm, bool isLoop = true)
 	{
 		if (Instance == null) return;
 
-		AudioClip clip = Instance.GetBgm(bgm);
+		AudioClip clip = Instance.GetBgm(bgm).clip;
 		if (clip == null) return;
 
+		Instance.currentBgm = bgm;
+		Instance.ApplyBgmVolume();
 		Instance.bgmSource.clip = clip;
 		Instance.bgmSource.loop = isLoop;
 		Instance.bgmSource.Play();
@@ -121,26 +154,26 @@ public class SoundManager : MonoBehaviour
 	{
 		if (Instance == null) return;
 
-		AudioClip clip = Instance.GetSe(se);
-		if (clip != null) Instance.seSource.PlayOneShot(clip);
+		(AudioClip clip, float volume) = Instance.GetSe(se);
+		if (clip != null) Instance.seSource.PlayOneShot(clip, volume);
 	}
 
 	/// <summary>
-	/// 種類に対応する音を返す.
+	/// 種類に対応する音と音量を返す.
 	/// </summary>
-	private AudioClip GetSe(Se se)
+	private (AudioClip clip, float volume) GetSe(Se se)
 	{
 		return se switch
 		{
-			Se.Start => startSe,
-			Se.Back => backSe,
-			Se.Coin => coinSe,
-			Se.Obstacle => obstacleSe,
-			Se.Fans => fansSe,
-			Se.Land => landSe,
-			Se.Row => rowSe,
-			Se.Total => totalSe,
-			_ => null,
+			Se.Start => (startSe, startSeVolume),
+			Se.Back => (backSe, backSeVolume),
+			Se.Coin => (coinSe, coinSeVolume),
+			Se.Obstacle => (obstacleSe, obstacleSeVolume),
+			Se.Fans => (fansSe, fansSeVolume),
+			Se.Land => (landSe, landSeVolume),
+			Se.Row => (rowSe, rowSeVolume),
+			Se.Total => (totalSe, totalSeVolume),
+			_ => default,
 		};
 	}
 
@@ -156,16 +189,16 @@ public class SoundManager : MonoBehaviour
 	}
 
 	/// <summary>
-	/// 種類に対応する曲を返す.
+	/// 種類に対応する曲と音量を返す.
 	/// </summary>
-	private AudioClip GetBgm(Bgm bgm)
+	private (AudioClip clip, float volume) GetBgm(Bgm bgm)
 	{
 		return bgm switch
 		{
-			Bgm.Title => titleBgm,
-			Bgm.Game => gameBgm,
-			Bgm.Result => resultBgm,
-			_ => null,
+			Bgm.Title => (titleBgm, titleBgmVolume),
+			Bgm.Game => (gameBgm, gameBgmVolume),
+			Bgm.Result => (resultBgm, resultBgmVolume),
+			_ => default,
 		};
 	}
 }
