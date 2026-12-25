@@ -27,7 +27,7 @@ public sealed class MovingHeadTiltX : MonoBehaviour
     [Header("- gizmo -\n選択中だけ表示")]
     [Tooltip("線の長さ")]
     [SerializeField, Min(0.1f)] private float gizmoLength = 20f;
-    [Tooltip("子にLightがない時に使う、光の向き")]
+    [Tooltip("子に光の筋もLightもない時に使う、光の向き")]
     [SerializeField] private Vector3 beamAxis = Vector3.up;
 
     Quaternion rest;
@@ -128,8 +128,7 @@ public sealed class MovingHeadTiltX : MonoBehaviour
     /// </summary>
     void OnDrawGizmosSelected()
     {
-        Light beam=GetComponentInChildren<Light>();
-        Vector3 local=beam ? transform.InverseTransformDirection(beam.transform.forward) : beamAxis.normalized;
+        Vector3 local=BeamDirection();
         Quaternion baseRotation=Application.isPlaying && activeControl ? rest : transform.localRotation;
         if (transform.parent) baseRotation=transform.parent.rotation*baseRotation;
 
@@ -142,6 +141,25 @@ public sealed class MovingHeadTiltX : MonoBehaviour
         Gizmos.color=Color.white;
         for (int i=0;i<STEP;i++)
             Gizmos.DrawLine(Point(Mathf.Lerp(angle1,angle2,(float)i/STEP)),Point(Mathf.Lerp(angle1,angle2,(i+1f)/STEP)));
+    }
+
+    /// <summary>
+    /// 光の向き(headから見た向き)を返す. 一番遠くまで伸びる子の見た目を, 光の筋とみなす.
+    /// </summary>
+    Vector3 BeamDirection()
+    {
+        Vector3 farthest=Vector3.zero;
+        foreach (Renderer shape in GetComponentsInChildren<Renderer>())
+        {
+            if (shape.transform==transform) continue; //head本体は除く.
+
+            Vector3 offset=shape.transform.TransformPoint(shape.localBounds.center)-transform.position;
+            if (offset.sqrMagnitude>farthest.sqrMagnitude) farthest=offset;
+        }
+        if (farthest!=Vector3.zero) return transform.InverseTransformDirection(farthest.normalized);
+
+        Light beam=GetComponentInChildren<Light>();
+        return beam ? transform.InverseTransformDirection(beam.transform.forward) : beamAxis.normalized;
     }
 
     /// <summary>

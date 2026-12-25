@@ -1725,29 +1725,69 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 178327981}
     m_Modifications:
+    - target: {fileID: 401028454283085101, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 401028454283085101, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle2
+      value: 60
+      objectReference: {fileID: 0}
     - target: {fileID: 742442555351999987, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7d97d76e423f3e84e925f78a79220738, type: 2}
     - target: {fileID: 868080976827573401, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: angle1
-      value: 120
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 868080976827573401, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: angle2
-      value: 90
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 1521129762191626305, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1521129762191626305, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle2
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 2053805498552955381, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: angle1
-      value: 120
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2053805498552955381, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: angle2
-      value: 90
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 3207035531937675814, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3207035531937675814, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle2
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 4288261387805226161, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: m_Name
       value: Planet
+      objectReference: {fileID: 0}
+    - target: {fileID: 4327171886918774602, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4327171886918774602, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle2
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 4858678768411369596, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4858678768411369596, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle2
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 5917870894923827612, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: ball
@@ -1756,6 +1796,14 @@ PrefabInstance:
     - target: {fileID: 5917870894923827612, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: moveSpeed
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6044359205489390864, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6044359205489390864, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
+      propertyPath: angle2
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 8109846398815429453, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: m_LocalScale.x
