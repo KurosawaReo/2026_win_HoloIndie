@@ -24,6 +24,8 @@ public class Coin : StageObjectBase
 	private float timeOffset;     //コインごとの動きのずれ.
 	private Vector3 spinCenter;  //回る中心(コインから見た位置).
 
+	protected override Se HitSe => Se.Coin;
+
 	protected override void OnViewReady(Transform view)
 	{
 		if (view == null) return;

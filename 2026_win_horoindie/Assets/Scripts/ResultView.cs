@@ -15,12 +15,12 @@ using UnityEngine.UI;
 public class ResultView : MonoBehaviour
 {
 	/// <summary>
-	/// 見出しと数字の1行分.
+	/// 見出し画像と数字の1行分.
 	/// </summary>
 	[Serializable]
 	private class Row
 	{
-		public TMP_Text label;
+		public Image label;
 		public TMP_Text score;
 	}
 
@@ -29,10 +29,6 @@ public class ResultView : MonoBehaviour
 	[SerializeField] private RectTransform character; //跳ねるキャラ.
 	[SerializeField] private Row[] rows;              //スコア, ペナルティ, ごうけいの順.
 	[SerializeField] private Button backButton;       //最後に出るボタン.
-
-	[Header("- se -\n空欄なら鳴らさない")]
-	[SerializeField] private string popSe = "";    //行が出る音.
-	[SerializeField] private string finishSe = ""; //ごうけいが出た音.
 
 	[Header("- param -")]
 	[SerializeField] private float startDelay = 0.5f;    //画面が明けるのを待つ秒数.
@@ -50,18 +46,22 @@ public class ResultView : MonoBehaviour
 	private CanvasGroup panelGroup;  //画面全体の透明度.
 	private CanvasGroup buttonGroup; //ボタンの透明度.
 	private Vector2 characterPosition;
+	private Vector3 panelScale;  //画面の元の大きさ.
+	private Vector3 buttonScale; //ボタンの元の大きさ.
 	private float hopScale = 1.0f; //喜ぶ時は大きく跳ねる.
 
 	private void Awake()
 	{
 		characterPosition = character.anchoredPosition;
+		panelScale = panel.localScale;
+		buttonScale = backButton.transform.localScale;
 		panelGroup = Hide(panel);
 		buttonGroup = Hide((RectTransform)backButton.transform);
 		buttonGroup.interactable = false; //出きるまで押せない.
 
 		foreach (Row row in rows)
 		{
-			row.label.alpha = 0.0f;
+			row.label.canvasRenderer.SetAlpha(0.0f);
 			row.score.alpha = 0.0f;
 		}
 	}
@@ -85,22 +85,22 @@ public class ResultView : MonoBehaviour
 		int count = Mathf.Min(rows.Length, points.Length);
 
 		yield return new WaitForSeconds(startDelay);
-		yield return Appear(panel, panelGroup);
+		yield return Appear(panel, panelGroup, panelScale);
 
 		for (int i = 0; i < count; i++)
 		{
 			bool isTotal = i == count - 1;
 			yield return new WaitForSeconds(isTotal ? totalInterval : interval);
-			PlaySe(popSe);
+			SoundManager.PlaySe(Se.Row);
 			yield return SlideIn(rows[i].label);
 			yield return CountUp(rows[i].score, points[i]);
 		}
 
-		PlaySe(finishSe);
+		SoundManager.PlaySe(Se.Total);
 		hopScale = 2.5f;
 
 		yield return new WaitForSeconds(totalInterval);
-		yield return Appear((RectTransform)backButton.transform, buttonGroup);
+		yield return Appear((RectTransform)backButton.transform, buttonGroup, buttonScale);
 		buttonGroup.interactable = true;
 		EventSystem.current.SetSelectedGameObject(backButton.gameObject); //キーやコントローラでも押せる.
 	}
@@ -112,7 +112,7 @@ public class ResultView : MonoBehaviour
 	{
 		if (!target.TryGetComponent(out CanvasGroup group)) group = target.gameObject.AddComponent<CanvasGroup>();
 
-		target.localScale = Vector3.one * startScale;
+		target.localScale *= startScale;
 		group.alpha = 0.0f;
 		return group;
 	}
@@ -120,19 +120,20 @@ public class ResultView : MonoBehaviour
 	/// <summary>
 	/// 少し大きくなりながら現れる.
 	/// </summary>
-	private IEnumerator Appear(RectTransform target, CanvasGroup group)
+	private IEnumerator Appear(RectTransform target, CanvasGroup group, Vector3 endScale)
 	{
 		return Animate(panelTime, rate =>
 		{
-			target.localScale = Vector3.one * Mathf.Lerp(startScale, 1.0f, rate);
-			group.alpha = rate;
+			float ease = EaseOut(rate);
+			target.localScale = endScale * Mathf.Lerp(startScale, 1.0f, ease);
+			group.alpha = ease;
 		});
 	}
 
 	/// <summary>
 	/// 見出しを, 少し左から入れる.
 	/// </summary>
-	private IEnumerator SlideIn(TMP_Text label)
+	private IEnumerator SlideIn(Image label)
 	{
 		RectTransform rect = label.rectTransform;
 		Vector2 end = rect.anchoredPosition;
@@ -140,8 +141,9 @@ public class ResultView : MonoBehaviour
 
 		yield return Animate(slideTime, rate =>
 		{
-			rect.anchoredPosition = Vector2.Lerp(start, end, rate);
-			label.alpha = rate;
+			float ease = EaseOut(rate);
+			rect.anchoredPosition = Vector2.Lerp(start, end, ease);
+			label.canvasRenderer.SetAlpha(ease);
 		});
 	}
 
@@ -152,7 +154,7 @@ public class ResultView : MonoBehaviour
 	{
 		yield return Animate(countTime, rate =>
 		{
-			text.text = ScoreManager.Format((int)Mathf.Lerp(0.0f, point, rate));
+			text.text = ScoreManager.Format((int)Mathf.Lerp(0.0f, point, EaseOut(rate)));
 			text.alpha = Mathf.Clamp01(rate * 3.0f); //最初の3分の1で現れる.
 			TextEffect.Hop(text, rate, jumpRate, jumpDelay);
 		});
@@ -173,6 +175,14 @@ public class ResultView : MonoBehaviour
 	}
 
 	/// <summary>
+	/// 勢いよく動き出して, ゆっくり止まる値にする.
+	/// </summary>
+	private float EaseOut(float rate)
+	{
+		return 1.0f - Mathf.Pow(1.0f - rate, 3.0f);
+	}
+
+	/// <summary>
 	/// ぴょんぴょん跳ねて, 着地でつぶれる.
 	/// </summary>
 	private void HopCharacter()
@@ -184,10 +194,4 @@ public class ResultView : MonoBehaviour
 		character.localScale = new Vector3(1.0f + squash, 1.0f - squash, 1.0f);
 	}
 
-	private void PlaySe(string seName)
-	{
-		if (string.IsNullOrEmpty(seName) || SoundManager.Instance == null) return;
-
-		SoundManager.Instance.PlaySe(seName);
-	}
 }

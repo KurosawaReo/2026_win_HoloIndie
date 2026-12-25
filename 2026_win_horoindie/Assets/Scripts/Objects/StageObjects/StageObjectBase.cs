@@ -12,9 +12,6 @@ public abstract class StageObjectBase : MonoBehaviour
 	[Header("- object -")]
 	[SerializeField] private GameObject model; //空欄なら置いた形のまま.
 
-	[Header("- se -")]
-	[SerializeField] private string seName = ""; //空欄なら鳴らさない.
-
 	protected Collider hitArea;
 
 	/// <summary>
@@ -23,6 +20,11 @@ public abstract class StageObjectBase : MonoBehaviour
 	public virtual void Setup(Planet targetPlanet, Player targetPlayer)
 	{
 	}
+
+	/// <summary>
+	/// 当たった時の効果音(子で決める).
+	/// </summary>
+	protected abstract Se HitSe { get; }
 
 	/// <summary>
 	/// 触れただけで反応するか(子で変えられる).
@@ -55,20 +57,13 @@ public abstract class StageObjectBase : MonoBehaviour
 	protected void Hit()
 	{
 		OnHit();
-		PlaySe();
+		SoundManager.PlaySe(HitSe);
 	}
 
 	/// <summary>
 	/// 当たった時の反応(子で書く).
 	/// </summary>
 	protected abstract void OnHit();
-
-	private void PlaySe()
-	{
-		if (string.IsNullOrEmpty(seName) || SoundManager.Instance == null) return;
-
-		SoundManager.Instance.PlaySe(seName);
-	}
 
 	/// <summary>
 	/// すり抜けて判定だけ行う形にする.

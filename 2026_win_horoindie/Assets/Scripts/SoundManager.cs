@@ -2,20 +2,63 @@
 	- SoundManager.cs -
 	BGMとSEを登録して、どのシーンからでも鳴らせるようにする。
 */
-using System;
 using UnityEngine;
+
+/// <summary>
+/// 曲の種類.
+/// </summary>
+public enum Bgm
+{
+	Title,  //タイトル.
+	Game,   //ゲーム中.
+	Result, //リザルト.
+}
+
+/// <summary>
+/// 効果音の種類.
+/// </summary>
+public enum Se
+{
+	Start,    //タイトルのスタートボタン.
+	Back,     //タイトルへ戻るボタン.
+	Coin,     //コインを取った.
+	Obstacle, //障害物に当たった.
+	Fans,     //ファンに当たった.
+	Row,      //リザルトの行が出る.
+	Total,    //リザルトの合計が出た.
+}
 
 /// <summary>
 /// サウンド管理クラス.
 /// </summary>
 public class SoundManager : MonoBehaviour
 {
-	[Header("- bgm -")]
-	[SerializeField] private AudioClip[] bgmClips; //曲を登録する.
+	[Header("- bgm -\n空欄なら鳴らさない")]
+	[Header("タイトル")]
+	[SerializeField] private AudioClip titleBgm;
+	[Header("ゲーム中")]
+	[SerializeField] private AudioClip gameBgm;
+	[Header("リザルト")]
+	[SerializeField] private AudioClip resultBgm;
+	[Header("曲の音量")]
 	[SerializeField, Range(0.0f, 1.0f)] private float bgmVolume = 0.5f;
 
-	[Header("- se -")]
-	[SerializeField] private AudioClip[] seClips; //効果音を登録する.
+	[Header("- se -\n空欄なら鳴らさない")]
+	[Header("スタートボタン")]
+	[SerializeField] private AudioClip startSe;
+	[Header("タイトルへ戻るボタン")]
+	[SerializeField] private AudioClip backSe;
+	[Header("コイン")]
+	[SerializeField] private AudioClip coinSe;
+	[Header("障害物")]
+	[SerializeField] private AudioClip obstacleSe;
+	[Header("ファン")]
+	[SerializeField] private AudioClip fansSe;
+	[Header("リザルトの行")]
+	[SerializeField] private AudioClip rowSe;
+	[Header("リザルトの合計")]
+	[SerializeField] private AudioClip totalSe;
+	[Header("効果音の音量")]
 	[SerializeField, Range(0.0f, 1.0f)] private float seVolume = 1.0f;
 
 	private AudioSource bgmSource;
@@ -46,16 +89,18 @@ public class SoundManager : MonoBehaviour
 	}
 
 	/// <summary>
-	/// ファイル名を指定してBGMを流す.
+	/// 種類を指定してBGMを流す.
 	/// </summary>
-	public void PlayBgm(string clipName, bool isLoop = true)
+	public static void PlayBgm(Bgm bgm, bool isLoop = true)
 	{
-		AudioClip clip = Find(bgmClips, clipName);
+		if (Instance == null) return;
+
+		AudioClip clip = Instance.GetBgm(bgm);
 		if (clip == null) return;
 
-		bgmSource.clip = clip;
-		bgmSource.loop = isLoop;
-		bgmSource.Play();
+		Instance.bgmSource.clip = clip;
+		Instance.bgmSource.loop = isLoop;
+		Instance.bgmSource.Play();
 	}
 
 	/// <summary>
@@ -67,14 +112,32 @@ public class SoundManager : MonoBehaviour
 	}
 
 	/// <summary>
-	/// ファイル名を指定してSEを鳴らす(重ねて鳴る).
+	/// 種類を指定してSEを鳴らす(重ねて鳴る).
 	/// </summary>
-	public void PlaySe(string clipName)
+	public static void PlaySe(Se se)
 	{
-		AudioClip clip = Find(seClips, clipName);
-		if (clip == null) return;
+		if (Instance == null) return;
 
-		seSource.PlayOneShot(clip);
+		AudioClip clip = Instance.GetSe(se);
+		if (clip != null) Instance.seSource.PlayOneShot(clip);
+	}
+
+	/// <summary>
+	/// 種類に対応する音を返す.
+	/// </summary>
+	private AudioClip GetSe(Se se)
+	{
+		return se switch
+		{
+			Se.Start => startSe,
+			Se.Back => backSe,
+			Se.Coin => coinSe,
+			Se.Obstacle => obstacleSe,
+			Se.Fans => fansSe,
+			Se.Row => rowSe,
+			Se.Total => totalSe,
+			_ => null,
+		};
 	}
 
 	/// <summary>
@@ -89,12 +152,16 @@ public class SoundManager : MonoBehaviour
 	}
 
 	/// <summary>
-	/// 登録した中から、同じ名前の音を探す.
+	/// 種類に対応する曲を返す.
 	/// </summary>
-	private AudioClip Find(AudioClip[] clips, string clipName)
+	private AudioClip GetBgm(Bgm bgm)
 	{
-		AudioClip clip = Array.Find(clips, item => item != null && item.name == clipName);
-		if (clip == null) Debug.LogWarning($"{clipName} が登録されていない");
-		return clip;
+		return bgm switch
+		{
+			Bgm.Title => titleBgm,
+			Bgm.Game => gameBgm,
+			Bgm.Result => resultBgm,
+			_ => null,
+		};
 	}
 }

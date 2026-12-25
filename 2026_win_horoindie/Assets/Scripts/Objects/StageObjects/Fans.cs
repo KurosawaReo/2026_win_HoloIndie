@@ -21,6 +21,8 @@ public class Fans : Obstacle
 
 	public override bool IsPassable => planet != null && planet.IsPassing;
 
+	protected override Se HitSe => Se.Fans;
+
 	protected override bool CanPassOnStun => true;
 
 	public Fans()

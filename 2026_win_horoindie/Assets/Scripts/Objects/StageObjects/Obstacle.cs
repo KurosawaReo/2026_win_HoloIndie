@@ -23,6 +23,8 @@ public class Obstacle : StageObjectBase
 		player = targetPlayer;
 	}
 
+	protected override Se HitSe => Se.Obstacle;
+
 	protected override bool CanHit => false; //触れた通知ではなく, 止められた時に反応する.
 
 	/// <summary>

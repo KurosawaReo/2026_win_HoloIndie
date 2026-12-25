@@ -27,10 +27,6 @@ public class TitleManager : MonoBehaviour
     [Tooltip("ゲームを始めるボタン")]
     [SerializeField] private Button titleStartButton;
 
-    [Header("- sound -\nSoundManagerに登録した曲の名前")]
-    [Tooltip("STARTまで繰り返す曲(空欄なら鳴らさない)")]
-    [SerializeField] private string bgmName = "title_bgm";
-
     [Header("- game -\nSTARTするまで隠す物")]
     [Tooltip("ゲーム中だけ表示するUIの親")]
     [SerializeField] private GameObject gameUI;
@@ -56,9 +52,7 @@ public class TitleManager : MonoBehaviour
 
     private void Start()
     {
-        if (string.IsNullOrEmpty(bgmName) || SoundManager.Instance == null) return;
-
-        SoundManager.Instance.PlayBgm(bgmName);
+        SoundManager.PlayBgm(Bgm.Title);
     }
 
     /// <summary>
@@ -67,6 +61,7 @@ public class TitleManager : MonoBehaviour
     private void OnClickStart()
     {
         titleStartButton.interactable = false; //連打対策.
+        SoundManager.PlaySe(Se.Start);
         StartCoroutine(spawner.SwitchToGame(gameManager.ShrinkTime)); //リザルト前と同じ消し方.
         StartCoroutine(StartGame());
     }

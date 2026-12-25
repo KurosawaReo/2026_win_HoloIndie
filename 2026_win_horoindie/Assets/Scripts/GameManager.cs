@@ -21,7 +21,6 @@ public class GameManager : MonoBehaviour
 	[SerializeField] private TransitionEffect transition;  //リザルトへ移る前の演出.
 
 	[Header("- param -")]
-	[SerializeField] private string bgmName = "game_bgm";  //ゲーム中の曲.
 	[SerializeField] private string resultScene = "Result"; //移動先のシーン名.
 	[SerializeField] private float playTime = 60.0f;       //終了するまでの秒数.
 	[SerializeField] private float shrinkTime = 0.5f;      //残った物が縮んで消える秒数.
@@ -69,7 +68,7 @@ public class GameManager : MonoBehaviour
 	/// </summary>
 	private IEnumerator PlayGame()
 	{
-		SoundManager.Instance.PlayBgm(bgmName, false);
+		SoundManager.PlayBgm(Bgm.Game, false);
 		spawner.SetEndTime(playTime);
 		yield return new WaitForSeconds(playTime);
 		yield return FinishGame();

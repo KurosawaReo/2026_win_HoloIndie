@@ -18,20 +18,17 @@ public class ResultManager : MonoBehaviour
 
 	[Header("- param -")]
 	[SerializeField] private string titleScene = "GameScene"; //タイトルがあるシーン名.
-	[SerializeField] private string bgmName = "result_bgm"; //リザルト中の曲(空欄なら鳴らさない).
 
 	private void Start()
 	{
 		backButton.onClick.AddListener(OnClickTitle);
-
-		if (string.IsNullOrEmpty(bgmName) || SoundManager.Instance == null) return;
-
-		SoundManager.Instance.PlayBgm(bgmName);
+		SoundManager.PlayBgm(Bgm.Result);
 	}
 
 	private void OnClickTitle()
 	{
 		backButton.onClick.RemoveListener(OnClickTitle); //連打対策.
+		SoundManager.PlaySe(Se.Back);
 		StartCoroutine(BackToTitle());
 	}
 
