@@ -79,7 +79,7 @@ public sealed class MovingHeadTiltX : MonoBehaviour
             viaDriver=true;
         }
         activeControl=true;
-        Debug.Log(viaDriver ? "MovingHeadTiltX: MovingLightController の Tilt を使用" : "MovingHeadTiltX: head のローカルXを使用",this);
+//      Debug.Log(viaDriver ? "MovingHeadTiltX: MovingLightController の Tilt を使用" : "MovingHeadTiltX: head のローカルXを使用",this);
     }
 
     void Update()

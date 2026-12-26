@@ -31,8 +31,6 @@ public class GameManager : MonoBehaviour
 	[Header("- debug -\nエディタと開発ビルドだけで使える")]
 	[SerializeField] private Key endingKey = Key.P;        //終了演出をすぐ見るキー.
 
-	private bool isEnding; //終了演出中か.
-
 	/// <summary>
 	/// 残った物が縮んで消える秒数.
 	/// </summary>
@@ -47,7 +45,7 @@ public class GameManager : MonoBehaviour
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 	private void Update()
 	{
-		if (isEnding || endingKey == Key.None || Keyboard.current == null) return;
+		if (endingKey == Key.None || Keyboard.current == null) return;
 		if (!Keyboard.current[endingKey].wasPressedThisFrame) return;
 
 		SkipToEnding();
@@ -79,7 +77,7 @@ public class GameManager : MonoBehaviour
 	/// </summary>
 	private IEnumerator FinishGame()
 	{
-		isEnding = true;
+		enabled = false; //Updateを止めて二重起動を防ぐ(コルーチンは続く).
 		spawner.StopSpawn();
 		yield return spawner.ShrinkAll(shrinkTime);
 		yield return PlayEnding();

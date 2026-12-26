@@ -14,7 +14,7 @@ public class Obstacle : StageObjectBase
 	[SerializeField, Min(0)] private int penalty = 50; //ぶつかった時の減点(0なら引かない).
 	[SerializeField, Min(0.1f)] protected float stunPower = 1.0f; //怯みの強さ(下がる速さと長さの倍率).
 
-	private Planet planet;
+	protected Planet planet;
 	protected Player player;
 
 	public override void Setup(Planet targetPlanet, Player targetPlayer)

@@ -436,7 +436,6 @@ GameObject:
   m_Component:
   - component: {fileID: 9187379869436131562}
   - component: {fileID: 700528306399681461}
-  - component: {fileID: 358949890301575320}
   m_Layer: 0
   m_Name: FanCrowd
   m_TagString: Untagged
@@ -530,27 +529,6 @@ MonoBehaviour:
   - {fileID: 3359210582887428325}
   degrees: 18
   bpm: 120
---- !u!65 &358949890301575320
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 680006187307403346}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.88, y: 0.87, z: 1.32}
-  m_Center: {x: 0, y: 0.435, z: 0}
 --- !u!1 &769916907957172401
 GameObject:
   m_ObjectHideFlags: 0

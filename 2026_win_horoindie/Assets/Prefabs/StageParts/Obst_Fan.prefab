@@ -103,8 +103,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.9475704, y: 0.3035053, z: 0.4268415}
-  m_Center: {x: 0.0015512407, y: 0.14610884, z: -0.0007095635}
+  m_Size: {x: 0.9475704, y: 0.3035053, z: 0.22338346}
+  m_Center: {x: 0.0015512407, y: 0.14610884, z: 0.10101946}
 --- !u!114 &7208194433593329278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118,7 +118,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fans
   model: {fileID: 1019660074742350539}
-  seName: 
   isKnockBack: 1
   penalty: 50
   stunPower: 2

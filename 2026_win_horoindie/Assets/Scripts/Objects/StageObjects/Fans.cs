@@ -16,7 +16,6 @@ public class Fans : Obstacle
 	[SerializeField, Min(0)] private float jumpHeight = 2.0f;  //跳ね上がる高さ.
 	[SerializeField, Min(0.1f)] private float jumpTime = 0.7f; //着地するまでの秒数.
 
-	private Planet planet;
 	private Ball ball; //ぶつかる相手.
 
 	public override bool IsPassable => planet != null && planet.IsPassing;
@@ -33,7 +32,6 @@ public class Fans : Obstacle
 	public override void Setup(Planet targetPlanet, Player targetPlayer)
 	{
 		base.Setup(targetPlanet, targetPlayer);
-		planet = targetPlanet;
 		ball = FindAnyObjectByType<Ball>();
 	}
 
