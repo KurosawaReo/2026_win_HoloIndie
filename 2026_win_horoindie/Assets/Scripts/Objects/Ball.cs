@@ -10,7 +10,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class Ball : MonoBehaviour
 {
-	private const float SKIN = 0.02f; //障害物との間に残すすき間.
+	public const float SKIN = 0.02f; //障害物との間に残すすき間.
 
 	[Header("- param -")]
 	[SerializeField] private float rollRate = 1.0f; //回転速度の倍率(見た目だけ変わる).

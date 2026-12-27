@@ -51,7 +51,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternGizmo
   width: 10
-  length: 25
+  length: 23
 --- !u!1001 &4362514026146583352
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -144,7 +144,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: cc177693450f56a408b44d467a20ed08, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 24.02
+      value: 18.14
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: cc177693450f56a408b44d467a20ed08, type: 3}
       propertyPath: m_LocalRotation.w
@@ -206,7 +206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 79ba5ec35a4592a418f8e839a0df3727, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10.48
+      value: 8.13
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 79ba5ec35a4592a418f8e839a0df3727, type: 3}
       propertyPath: m_LocalRotation.w
@@ -330,7 +330,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 79ba5ec35a4592a418f8e839a0df3727, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10.48
+      value: 8.13
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 79ba5ec35a4592a418f8e839a0df3727, type: 3}
       propertyPath: m_LocalRotation.w
@@ -392,7 +392,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 79ba5ec35a4592a418f8e839a0df3727, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10.48
+      value: 8.13
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: 79ba5ec35a4592a418f8e839a0df3727, type: 3}
       propertyPath: m_LocalRotation.w
