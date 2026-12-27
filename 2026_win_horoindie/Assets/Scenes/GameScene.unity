@@ -350,7 +350,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 60
+  field of view: 55
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -971,15 +971,23 @@ MonoBehaviour:
   player: {fileID: 347447078469257291}
   patterns:
   - {fileID: 1603578865537896039, guid: ff0cf879918e2344282646f96f8f969a, type: 3}
+  - {fileID: 1603578865537896039, guid: 5650f2f57add9c14bb0bc12f1116c50e, type: 3}
   - {fileID: 1603578865537896039, guid: d040ad4e5ddd64d41a3a3cb363b7267c, type: 3}
   - {fileID: 1603578865537896039, guid: 50bdf9f91c123b0459229a40ef40a9d3, type: 3}
   - {fileID: 1603578865537896039, guid: a55a8e453ec42c140b3ef6cb99d10948, type: 3}
-  - {fileID: 1603578865537896039, guid: 2d1130a9a838eb24ab500f19f59b7157, type: 3}
+  - {fileID: 1603578865537896039, guid: 866eb3a6eed11984cb44c1696a9b7856, type: 3}
   - {fileID: 1603578865537896039, guid: 511de5346cfaddb47addaee398b275b4, type: 3}
+  - {fileID: 1603578865537896039, guid: ef1b5bd4387ae27478002086911a490f, type: 3}
   - {fileID: 1603578865537896039, guid: f8f7e6d9ce1655c4bb6ba254ea4f1f0f, type: 3}
   - {fileID: 1603578865537896039, guid: c8da367179bed414696ed6a1165f445e, type: 3}
+  - {fileID: 1603578865537896039, guid: d350d935e37d6c94d9ec69516e438b63, type: 3}
   - {fileID: 1603578865537896039, guid: 55fb47461bb70f64396cb2fcaac618ce, type: 3}
+  - {fileID: 1603578865537896039, guid: 6e5adf9ed07659a4789874fd98d98909, type: 3}
   - {fileID: 1603578865537896039, guid: fcff2f35e085afd4d8c80902e055ce8b, type: 3}
+  - {fileID: 1603578865537896039, guid: a0c8fc91797e40c4d9cf170724549b98, type: 3}
+  - {fileID: 1603578865537896039, guid: 90e17765c8053bb49b51b30d06cbe429, type: 3}
+  - {fileID: 1603578865537896039, guid: 2d1130a9a838eb24ab500f19f59b7157, type: 3}
+  - {fileID: 1603578865537896039, guid: 34a28360196fadf478c2b20208de0f51, type: 3}
   titlePatterns:
   - {fileID: 1603578865537896039, guid: 406dee47a12975e438bc53e101177c04, type: 3}
   radius: 14
@@ -1211,6 +1219,8 @@ MonoBehaviour:
   rowSeVolume: 0.5
   totalSe: {fileID: 0}
   totalSeVolume: 0.5
+  micSe: {fileID: 0}
+  micSeVolume: 1
   seVolume: 1
 --- !u!1 &1037950531
 GameObject:
@@ -1806,7 +1816,7 @@ PrefabInstance:
       objectReference: {fileID: 75350751}
     - target: {fileID: 5917870894923827612, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: moveSpeed
-      value: 10
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 6044359205489390864, guid: f5d82fac37d47f847938668ffc475d09, type: 3}
       propertyPath: angle1

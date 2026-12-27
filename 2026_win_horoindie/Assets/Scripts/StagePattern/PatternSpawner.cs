@@ -1,6 +1,6 @@
 /*
     - PatternSpawner.cs -
-    配置パターンを惑星の表面に巻き付けて、途切れず出し続ける.
+    配置パターンを惑星の表面に巻き付けて、途切れず出し続ける。
 */
 #if UNITY_EDITOR
 using UnityEditor;
@@ -35,7 +35,7 @@ public class PatternSpawner : MonoBehaviour
     [SerializeField] private float spawnAngle = 90f;
     [Tooltip("通り過ぎて消すまでの角度")]
     [SerializeField] private float removeAngle = 90f;
-    [Tooltip("終了の何秒前までに、全部が大玉を通過するか")]
+    [Tooltip("終了の何秒前を, 出すかどうかの期限にするか")]
     [SerializeField] private float passMargin = 0.5f;
 
     [Tooltip("タイトル中に回る速さの倍率")]
@@ -45,7 +45,9 @@ public class PatternSpawner : MonoBehaviour
     private bool isGame;     //本編を流すか.
     private bool isStopped;  //新しく出すのをやめたか.
     private float passLimit = float.PositiveInfinity; //通過し終える期限の時刻.
+    private float halfTime = float.PositiveInfinity; //後半が始まる時刻(本編の開始前は, ずっと前半).
     private int spawnCount;  //今までに出した数.
+    private float shortestAngle; //一番短いパターンが使う角度.
 
     //パターンごとの, 最後に出した順番.
     private readonly Dictionary<PatternGizmo, int> lastSpawned = new();
@@ -88,11 +90,18 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// 終了までの秒数を受け取り, 間に合う物だけ出すようにする.
+    /// 終了までの秒数を受け取り, 出すのをやめる期限を決める.
     /// </summary>
     public void SetEndTime(float seconds)
     {
+        halfTime = Time.time + seconds * 0.5f; //本編の真ん中で区切る.
         passLimit = Time.time + seconds - passMargin;
+
+        shortestAngle = float.PositiveInfinity;
+        foreach (PatternGizmo pattern in patterns)
+        {
+            if (pattern.Rate > 0f) shortestAngle = Mathf.Min(shortestAngle, LengthAngle(pattern));
+        }
     }
 
     /// <summary>
@@ -152,56 +161,78 @@ public class PatternSpawner : MonoBehaviour
 
         while (nextAngle - planet.Angle <= spawnAngle)
         {
-            PatternGizmo[] candidates = Array.FindAll(targets, CanPass);
-            PatternGizmo pattern = Pick(candidates, targets.Length == 1);
-            if (pattern == null) return; //出せる物がない.
+            PatternGizmo pattern = Pick(Array.FindAll(targets, CanSpawn));
+
+            if (pattern == null)
+            {
+                nextAngle = planet.Angle + spawnAngle; //後で出る物が, 手前に急に現れないようにする.
+                return;
+            }
 
             Spawn(pattern);
         }
     }
 
     /// <summary>
-    /// 久しぶりの物ほど高い確率で選ぶ(canRepeatは連続を許すか).
+    /// 久しぶりの物ほど高い確率で選ぶ(他に無い時だけ, 同じ物が続く).
     /// </summary>
-    private PatternGizmo Pick(PatternGizmo[] candidates, bool canRepeat)
+    private PatternGizmo Pick(PatternGizmo[] candidates)
     {
-        if (canRepeat) return candidates.Length > 0 ? candidates[0] : null;
+        if (candidates.Length == 0) return null;
 
-        int total = 0;
+        float total = 0f;
         foreach (PatternGizmo pattern in candidates)
         {
             total += Weight(pattern);
         }
 
-        if (total == 0) return null; //直前の物しかない.
-
-        int value = UnityEngine.Random.Range(0, total);
+        float value = UnityEngine.Random.Range(0f, total);
         foreach (PatternGizmo pattern in candidates)
         {
             value -= Weight(pattern);
             if (value < 0) return pattern;
         }
 
-        return null;
+        return candidates[0]; //直前の物しかない時.
     }
 
     /// <summary>
     /// 選ばれやすさを返す(直前は0, 間が空くほど大きい).
     /// </summary>
-    private int Weight(PatternGizmo pattern)
+    private float Weight(PatternGizmo pattern)
     {
-        if (!lastSpawned.TryGetValue(pattern, out int last)) return spawnCount + 1; //まだ出ていない物は最優先.
-
-        return spawnCount - last - 1;
+        //まだ出ていない物は最優先.
+        int interval = lastSpawned.TryGetValue(pattern, out int last) ? spawnCount - last - 1 : spawnCount + 1;
+        return interval * (isGame ? pattern.Rate : 1f);
     }
 
     /// <summary>
-    /// 今出すと, 期限までに終わりが大玉を通過するか.
+    /// 今の条件で出せるか(前半か後半かは, 大玉に届く時刻の予想で決める).
     /// </summary>
-    private bool CanPass(PatternGizmo pattern)
+    private bool CanSpawn(PatternGizmo pattern)
     {
-        float endAngle = nextAngle + ToAngle(Mathf.Max(pattern.Length, 1f)) - planet.Angle; //大玉から終わりまでの角度.
-        return Time.time + endAngle / planet.AngularSpeed <= passLimit;
+        if (!CanPass()) return false;
+        if (!isGame) return true;
+        if (pattern.Rate <= 0f) return false;
+
+        return ArrivalTime(nextAngle) < halfTime ? pattern.FirstHalf : pattern.SecondHalf;
+    }
+
+    /// <summary>
+    /// 一番短いパターンなら, 期限までに大玉を通過できるか.
+    /// 長さで有利不利が出ないように, 全パターンで同じ基準にする(通りきれない分は終了時に消える).
+    /// </summary>
+    private bool CanPass()
+    {
+        return ArrivalTime(nextAngle + shortestAngle) <= passLimit;
+    }
+
+    /// <summary>
+    /// 指定の角度が大玉に届く時刻を予想する(怯んで止まった分は含まない).
+    /// </summary>
+    private float ArrivalTime(float angle)
+    {
+        return Time.time + (angle - planet.Angle) / planet.AngularSpeed;
     }
 
     /// <summary>
@@ -209,20 +240,13 @@ public class PatternSpawner : MonoBehaviour
     /// </summary>
     private void RemovePassed()
     {
+        //古い順に並んでいるので, 先頭だけ調べればいい.
         while (spawned.Count > 0 && spawned.Peek().endAngle - planet.Angle < -removeAngle)
         {
-            RemoveOldest();
-        }
-    }
-
-    /// <summary>
-    /// 一番古いパターンを消す.
-    /// </summary>
-    private void RemoveOldest()
-    {
-        foreach (GameObject target in spawned.Dequeue().objects)
-        {
-            Destroy(target);
+            foreach (GameObject target in spawned.Dequeue().objects)
+            {
+                Destroy(target);
+            }
         }
     }
 
@@ -245,9 +269,17 @@ public class PatternSpawner : MonoBehaviour
             objects.Add(target);
         }
 
-        nextAngle += ToAngle(Mathf.Max(pattern.Length, 1f)); //長さ0の無限ループ対策.
+        nextAngle += LengthAngle(pattern);
         spawned.Enqueue((nextAngle, objects));
         lastSpawned[pattern] = spawnCount++; //次の抽選に使う.
+    }
+
+    /// <summary>
+    /// パターンが使う角度を返す(長さ0でも無限ループしないように, 最低1にする).
+    /// </summary>
+    private float LengthAngle(PatternGizmo pattern)
+    {
+        return ToAngle(Mathf.Max(pattern.Length, 1f));
     }
 
     /// <summary>

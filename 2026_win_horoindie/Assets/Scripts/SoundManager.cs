@@ -27,6 +27,7 @@ public enum Se
 	Land,     //ファンで飛んで着地した.
 	Row,      //リザルトの行が出る.
 	Total,    //リザルトの合計が出た.
+	Mic,      //マイクを取った.
 }
 
 /// <summary>
@@ -72,6 +73,9 @@ public class SoundManager : MonoBehaviour
 	[Header("リザルトの合計")]
 	[SerializeField] private AudioClip totalSe;
 	[SerializeField, Range(0.0f, 1.0f)] private float totalSeVolume = 1.0f;
+	[Header("マイク")]
+	[SerializeField] private AudioClip micSe;
+	[SerializeField, Range(0.0f, 1.0f)] private float micSeVolume = 1.0f;
 	[Header("SE全体の音量")]
 	[SerializeField, Range(0.0f, 1.0f)] private float seVolume = 1.0f;
 
@@ -83,11 +87,6 @@ public class SoundManager : MonoBehaviour
 	/// どこからでも呼べる本体.
 	/// </summary>
 	public static SoundManager Instance { get; private set; }
-
-	/// <summary>
-	/// BGMが再生中か.
-	/// </summary>
-	public bool IsBgmPlaying => bgmSource.isPlaying;
 
 	private void Awake()
 	{
@@ -140,14 +139,6 @@ public class SoundManager : MonoBehaviour
 	}
 
 	/// <summary>
-	/// BGMを止める.
-	/// </summary>
-	public void StopBgm()
-	{
-		bgmSource.Stop();
-	}
-
-	/// <summary>
 	/// 種類を指定してSEを鳴らす(重ねて鳴る).
 	/// </summary>
 	public static void PlaySe(Se se)
@@ -173,6 +164,7 @@ public class SoundManager : MonoBehaviour
 			Se.Land => (landSe, landSeVolume),
 			Se.Row => (rowSe, rowSeVolume),
 			Se.Total => (totalSe, totalSeVolume),
+			Se.Mic => (micSe, micSeVolume),
 			_ => default,
 		};
 	}

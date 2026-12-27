@@ -1,6 +1,11 @@
 /*
 	- Player.cs -
 	大玉を、道の上で左右に動かす。
+
+	【構成パーツ】
+	・傾き(Turn) : 色は変えない、大玉、左右に動く向きへ少しずつ向く。
+	・宙返り(Flip) : 色は変えない、プレイヤーと大玉、ジャンプ中に前へ1回転する。
+	・弾み(Bounce) : 色は変えない、BounceEffectを付けた物、跳ねる時と当たった時にぼよんと揺れる。
 */
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -43,11 +48,22 @@ public class Player : MonoBehaviour
 	private float jumpHeight;          //今のジャンプの高さ.
 	private float jumpDuration;        //今のジャンプの秒数.
 	private float jumpElapsed;         //跳ねてからの秒数.
+	private readonly SpeedBoost boost = new(); //左右の加速.
 
 	/// <summary>
 	/// 入力を受け付けるか.
 	/// </summary>
 	public bool CanControl { get; set; } = true;
+
+	/// <summary>
+	/// マイクの効果中か.
+	/// </summary>
+	public bool IsBoosting => boost.IsActive;
+
+	/// <summary>
+	/// 左右の加速の効き具合(0～1).
+	/// </summary>
+	public float BoostLevel => boost.Level;
 
 	/// <summary>
 	/// 跳ねて浮いている間か.
@@ -76,11 +92,18 @@ public class Player : MonoBehaviour
 	{
 		stunScale = scale;
 		float side = ball.transform.position.x < hitX ? -1.0f : 1.0f;
+		ResetVelocity(); //当たったら, 操作の勢いは消す.
 		pushVelocity = side * pushSpeed;
-		moveVelocity = 0.0f; //当たったら, 操作の勢いは消す.
 		returnTime = Time.time + returnDelay;
-		returnVelocity = 0.0f; //戻り始めは毎回ゆっくり.
 		stunRecovery = 0.0f;
+	}
+
+	/// <summary>
+	/// 指定の秒数だけ左右の速さを上げる(重ねて取ると, 秒数を数え直す).
+	/// </summary>
+	public void Boost(float rate, float time, float rise, float fall)
+	{
+		boost.Start(rate, time, rise, fall);
 	}
 
 	/// <summary>
@@ -91,9 +114,7 @@ public class Player : MonoBehaviour
 		jumpHeight = height;
 		jumpDuration = duration;
 		jumpElapsed = 0.0f;
-		moveVelocity = 0.0f; //空中では横に動かさない.
-		pushVelocity = 0.0f;
-		returnVelocity = 0.0f;
+		ResetVelocity(); //空中では横に動かさない.
 		Bounce(1.0f);
 	}
 
@@ -142,7 +163,7 @@ public class Player : MonoBehaviour
 		float previous = sidePosition; //動く前の位置(傾きの判定用).
 		stunRecovery = Mathf.MoveTowards(stunRecovery, 1.0f, Time.deltaTime / (stunTime * stunScale));
 		float control = Mathf.Lerp(stunControl, 1.0f, stunRecovery * stunRecovery); //最初は重く, 後から一気に戻る.
-		float target = InputSide() * sideSpeed * control; //目標の速さ.
+		float target = InputSide() * sideSpeed * control * boost.Step(); //目標の速さ.
 		float changeTime = target != 0.0f ? accelTime : brakeTime; //入力中と切り返しは素早く, 離した時は少し滑る.
 		moveVelocity = Mathf.MoveTowards(moveVelocity, target, sideSpeed / changeTime * Time.deltaTime);
 		sidePosition += (moveVelocity + pushVelocity) * Time.deltaTime; //PC性能で速さが変わらないようにする.
@@ -150,7 +171,7 @@ public class Player : MonoBehaviour
 		sidePosition = Mathf.Clamp(sidePosition, -moveRange, moveRange); //道からはみ出さない.
 		if (Mathf.Abs(sidePosition) >= moveRange) moveVelocity = 0.0f; //端では勢いを残さない.
 		if (!CanControl && Time.time >= returnTime) sidePosition = Mathf.SmoothDamp(sidePosition, 0.0f, ref returnVelocity, returnSmoothTime);
-		StopAtObstacle(previous);
+		StopAtObstacle(previous); //位置を反映する前に調べて, めり込みを防ぐ.
 		transform.position = startPosition + Vector3.right * sidePosition + Vector3.up * JumpOffset(); //実際に大玉を動かす.
 
 		if (sidePosition == previous) return 0.0f; //端で止まった時は傾けない.
@@ -167,10 +188,18 @@ public class Player : MonoBehaviour
 		if (obstacle == null) return;
 
 		sidePosition = previous + distance;
-		pushVelocity = 0.0f;
-		moveVelocity = 0.0f;
-		returnVelocity = 0.0f;
+		ResetVelocity();
 		obstacle.Touch(); //はじく時は, ここで勢いが入り直す.
+	}
+
+	/// <summary>
+	/// 横に動く勢いをすべて消す(中央へ戻る動きも, ゆっくり始め直す).
+	/// </summary>
+	private void ResetVelocity()
+	{
+		moveVelocity = 0.0f;
+		pushVelocity = 0.0f;
+		returnVelocity = 0.0f;
 	}
 
 	/// <summary>
@@ -179,7 +208,7 @@ public class Player : MonoBehaviour
 	private void Turn(float side)
 	{
 		heading = Mathf.MoveTowards(heading, side * tiltAngle, turnSpeed * Time.deltaTime); //急に向きが変わらないようにする.
-		ball.Turn(heading); //向きを大玉に反映する.
+		ball.Turn(heading);
 	}
 
 	/// <summary>

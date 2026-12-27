@@ -118,13 +118,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fans
   model: {fileID: 1019660074742350539}
-  seName: 
   isKnockBack: 1
   penalty: 50
   stunPower: 2
   moveSpeed: 5
+  startAngle: 45
+  stopAngle: 30
   jumpHeight: 3
   jumpTime: 0.7
+  blowSpeed: 60
+  blowTime: 0.6
+  blowSide: 10
+  blowSpin: 720
+  twinkleTint: {r: 1, g: 0.54905653, b: 0.9572248, a: 1}
+  twinkleSize: 4
+  twinkleTime: 0.35
 --- !u!1001 &525040346286787225
 PrefabInstance:
   m_ObjectHideFlags: 0

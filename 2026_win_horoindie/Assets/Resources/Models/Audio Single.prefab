@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8131576475294322576}
   m_Layer: 0
-  m_Name: Audio prefab
+  m_Name: Audio Single
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

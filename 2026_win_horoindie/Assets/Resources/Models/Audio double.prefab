@@ -1048,7 +1048,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4154748382518403221}
   m_Layer: 0
-  m_Name: Audio double
+  m_Name: Audio Double
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

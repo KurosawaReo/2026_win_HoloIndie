@@ -1,6 +1,6 @@
 /*
     - TitleManager.cs -
-    タイトル表示から、ゲーム開始への切り替えを行う.
+    タイトル表示から、ゲーム開始への切り替えを行う。
 */
 using System.Collections;
 using UnityEngine;
@@ -46,7 +46,7 @@ public class TitleManager : MonoBehaviour
         playRotation = mainCamera.rotation;
         mainCamera.SetPositionAndRotation(titleCameraPoint.position, titleCameraPoint.rotation);
 
-        SetGameActive(false);
+        SetGameActive(false); //GameManagerを止めておくと, STARTまで時間が進まない.
         titleStartButton.onClick.AddListener(OnClickStart);
     }
 

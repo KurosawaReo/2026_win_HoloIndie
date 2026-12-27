@@ -2,7 +2,6 @@
 	- ScoreManager.cs -
 	スコアを覚えて、リザルトシーンへ引き継ぐ。
 */
-
 using System;
 
 /// <summary>
@@ -28,12 +27,7 @@ public static class ScoreManager
 	public static int Penalty { get; private set; }
 
 	/// <summary>
-	/// 画面に出す形のスコア(00000).
-	/// </summary>
-	public static string ScoreText => Format(Score);
-
-	/// <summary>
-	/// 点数を表示の形にする.
+	/// 点数を表示の形(00000)にする.
 	/// </summary>
 	public static string Format(int point)
 	{
@@ -53,7 +47,7 @@ public static class ScoreManager
 		int before = Score;
 		Score = Math.Clamp(Score + point, 0, MAX_SCORE); //減点しても0より下げない.
 
-		int difference = Score - before;
+		int difference = Score - before; //0や上限で止まった分は, 内訳に含めない.
 		if (difference > 0) Earned += difference;
 		else Penalty -= difference;
 

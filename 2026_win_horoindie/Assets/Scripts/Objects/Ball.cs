@@ -31,7 +31,7 @@ public class Ball : MonoBehaviour
 	private void Start()
 	{
 		startRotation = transform.rotation;
-		SetupBody();
+		GetComponent<Rigidbody>().isKinematic = true; //物理で動かさない(当たり判定は残る).
 	}
 
 	/// <summary>
@@ -55,6 +55,7 @@ public class Ball : MonoBehaviour
 		Physics.SyncTransforms(); //惑星と一緒に回した判定を, 今の位置にする.
 		float sign = Mathf.Sign(distance);
 		float allowed = Mathf.Abs(distance);
+		//すき間の分だけ小さい球を, 少し長めに飛ばして調べる.
 		RaycastHit[] hits = Physics.SphereCastAll(body.position + bodyOffset, bodyRadius - SKIN, direction * sign,
 			allowed + SKIN * 2.0f, Physics.AllLayers, QueryTriggerInteraction.Collide);
 
@@ -66,7 +67,8 @@ public class Ball : MonoBehaviour
 			if (gap >= allowed) continue;
 
 			Obstacle target = hit.collider.GetComponentInParent<Obstacle>();
-			if (target == null || target.IsPassable) continue;
+			//ふっとばせる相手は, すり抜け中でも飛ばして, 止まらずに進む.
+			if (target == null || target.TryBlowAway() || target.IsPassable) continue;
 
 			allowed = gap; //一番手前で止める.
 			obstacle = target;
@@ -80,7 +82,7 @@ public class Ball : MonoBehaviour
 	/// </summary>
 	public void Roll(float distance)
 	{
-		rollAngle = Mathf.Repeat(rollAngle + distance / Radius * Mathf.Rad2Deg * rollRate, 360.0f);
+		rollAngle = Mathf.Repeat(rollAngle + distance / Radius * Mathf.Rad2Deg * rollRate, 360.0f); //角度が増え続けて, 精度が落ちないようにする.
 		ApplyRotation();
 	}
 
@@ -110,14 +112,6 @@ public class Ball : MonoBehaviour
 		Quaternion turn = Quaternion.Euler(0.0f, heading, 0.0f);
 		Quaternion roll = Quaternion.AngleAxis(rollAngle, Planet.ROLL_AXIS);
 		Quaternion flip = Quaternion.AngleAxis(flipAngle, Planet.ROLL_AXIS);
-		transform.rotation = flip * turn * roll * startRotation;
-	}
-
-	/// <summary>
-	/// 物理で動かないようにする(当たり判定は残る).
-	/// </summary>
-	private void SetupBody()
-	{
-		GetComponent<Rigidbody>().isKinematic = true;
+		transform.rotation = flip * turn * roll * startRotation; //右から順にかかるので, 順番は変えない.
 	}
 }

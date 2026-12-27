@@ -1,6 +1,6 @@
 /*
     - PatternExampleCreator.cs -
-    配置パターンの見本Prefabを作る.
+    配置パターンの見本Prefabを作る。
 */
 using UnityEditor;
 using UnityEngine;

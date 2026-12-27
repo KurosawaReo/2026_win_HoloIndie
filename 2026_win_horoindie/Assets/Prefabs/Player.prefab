@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6584896877800483308}
   - component: {fileID: 719679785429128715}
   - component: {fileID: 2808083841875011691}
+  - component: {fileID: 4305936295799768492}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -48,7 +49,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   ball: {fileID: 2428993066572081503}
-  sideSpeed: 8
+  sideSpeed: 7
   accelTime: 0.06
   brakeTime: 0.12
   moveRange: 4.5
@@ -79,6 +80,25 @@ MonoBehaviour:
   strength: 0.35
   duration: 0.7
   count: 2.5
+--- !u!114 &4305936295799768492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4368276644510421072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47ea637a58b103c4187164307a5bc20f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoostEffect
+  glowColor: {r: 0.9983557, g: 0.627451, b: 1, a: 1}
+  tintRate: 0.6
+  glowStrength: 0.2
+  lightStrength: 2
+  lightRange: 6
+  lightHeight: 2
+  blinkSpeed: 8
 --- !u!1 &6795140272975564348
 GameObject:
   m_ObjectHideFlags: 0

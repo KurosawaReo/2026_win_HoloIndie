@@ -1,6 +1,12 @@
 /*
 	- GameManager.cs -
 	決めた時間でゲームを締めて、走り続けたままリザルトへつなぐ。
+
+	【構成パーツ】
+	・縮み消え(Shrink) : 色は変えない、残った出現物、小さくなって消える。
+	・先行カメラ(Rush) : 色は変えない、メインカメラ、惑星に沿って加速しながら走る。
+	・表示消し(Fade) : 色は変えない、スコア表示、ふわっと透明になる。
+	・画面切り替え(Transition) : 登録した演出の色、画面全体、覆ってからリザルトへ移る。
 */
 using System.Collections;
 using UnityEngine;
@@ -67,7 +73,7 @@ public class GameManager : MonoBehaviour
 	private IEnumerator PlayGame()
 	{
 		SoundManager.PlayBgm(Bgm.Game, false);
-		spawner.SetEndTime(playTime);
+		spawner.SetEndTime(playTime); //終了間際に, 通過できない物を出さない.
 		yield return new WaitForSeconds(playTime);
 		yield return FinishGame();
 	}

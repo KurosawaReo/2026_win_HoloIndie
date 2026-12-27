@@ -25,6 +25,9 @@ public class ResultManager : MonoBehaviour
 		SoundManager.PlayBgm(Bgm.Result);
 	}
 
+	/// <summary>
+	/// ボタンを押した時の処理.
+	/// </summary>
 	private void OnClickTitle()
 	{
 		backButton.onClick.RemoveListener(OnClickTitle); //連打対策.
@@ -32,6 +35,9 @@ public class ResultManager : MonoBehaviour
 		StartCoroutine(BackToTitle());
 	}
 
+	/// <summary>
+	/// 演出の後にタイトルへ移る.
+	/// </summary>
 	private IEnumerator BackToTitle()
 	{
 		if (transition != null) yield return transition.Play();

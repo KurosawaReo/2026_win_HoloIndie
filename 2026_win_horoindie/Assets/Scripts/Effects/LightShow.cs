@@ -1,6 +1,10 @@
 /*
 	- LightShow.cs -
 	曲のテンポに合わせてライトを動かし、ライブ感を出す。
+
+	【構成パーツ】
+	・首振り(Swing) : 色は変えない、ライト本体、最初の向きを中心に左右へ往復する。
+	・色替え(Color) : 登録した色を順番に使う、ライトと子のマテリアル、滑らかに切り替わる。
 */
 using UnityEngine;
 
@@ -26,7 +30,7 @@ public class LightShow : MonoBehaviour
 
 	private Light targetLight;       //無くても動く.
 	private Material[] materials;    //光の筋などの見た目.
-	private float[] emissionPowers;  //元の発光の強さ.
+	private float[] emissionPowers;  //元の発光の強さ(色を変えても明るさを保つ).
 	private Quaternion startRotation;
 
 	private void Start()
@@ -60,7 +64,7 @@ public class LightShow : MonoBehaviour
 		if (colors.Length == 0) return;
 
 		float step = beat / colorBeats;
-		int index = Mathf.FloorToInt(step) % colors.Length;
+		int index = (int)Mathf.Repeat(Mathf.FloorToInt(step), colors.Length); //beatOffsetがマイナスでも, 範囲内にする.
 		float rate = Mathf.SmoothStep(0.0f, 1.0f, Mathf.Repeat(step, 1.0f));
 		Apply(Color.Lerp(colors[index], colors[(index + 1) % colors.Length], rate));
 	}

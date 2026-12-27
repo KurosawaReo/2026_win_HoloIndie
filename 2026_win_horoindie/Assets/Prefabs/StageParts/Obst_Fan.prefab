@@ -121,9 +121,19 @@ MonoBehaviour:
   isKnockBack: 1
   penalty: 50
   stunPower: 2
-  moveSpeed: 5
+  moveSpeed: 6
+  startAngle: 50
+  stopAngle: 30
   jumpHeight: 3
   jumpTime: 0.7
+  blowScore: 100
+  blowSpeed: 60
+  blowTime: 0.6
+  blowSide: 10
+  blowSpin: 720
+  twinkleTint: {r: 1, g: 1, b: 1, a: 1}
+  twinkleSize: 4
+  twinkleTime: 0.35
 --- !u!1001 &525040346286787225
 PrefabInstance:
   m_ObjectHideFlags: 0

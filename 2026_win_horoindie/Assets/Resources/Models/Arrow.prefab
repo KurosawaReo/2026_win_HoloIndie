@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 556399561189763488}
   - component: {fileID: 4748449514146130835}
   m_Layer: 0
-  m_Name: yazirusi
+  m_Name: Arrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

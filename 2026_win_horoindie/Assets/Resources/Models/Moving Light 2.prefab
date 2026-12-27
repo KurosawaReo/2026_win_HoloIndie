@@ -594,7 +594,7 @@ GameObject:
   m_Component:
   - component: {fileID: 59710128021093599}
   m_Layer: 0
-  m_Name: light new
+  m_Name: Moving Light 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -81,7 +81,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Planet
   ball: {fileID: 0}
-  moveSpeed: 15
+  moveSpeed: 10
   knockSpeed: 10
   recoverPower: 40
   stunScale: 1.3

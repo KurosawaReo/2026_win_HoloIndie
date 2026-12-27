@@ -1,6 +1,6 @@
 /*
     - PatternGizmo.cs -
-    配置パターンの範囲を、Scene画面に表示する.
+    配置パターンの範囲と出方を設定して、範囲をScene画面に表示する。
 */
 #if UNITY_EDITOR
 using UnityEditor;
@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// パターン範囲表示クラス.
+/// パターン設定クラス.
 /// </summary>
 public class PatternGizmo : MonoBehaviour
 {
@@ -18,10 +18,22 @@ public class PatternGizmo : MonoBehaviour
     [Tooltip("始まりから終わりまでの長さ")]
     [SerializeField] private float length = 20f;
 
+    [Header("- option -\n本編での出方(タイトル中は無視)")]
+    [Tooltip("本編の前半に出すか")]
+    [SerializeField] private bool firstHalf = true;
+    [Tooltip("本編の後半に出すか")]
+    [SerializeField] private bool secondHalf = true;
+    [Tooltip("出やすさの倍率(2なら2倍, 0なら出ない)")]
+    [SerializeField, Min(0f)] private float rate = 1f;
+
     /// <summary>
     /// パターンの長さ.
     /// </summary>
     public float Length => length;
+
+    public bool FirstHalf => firstHalf;   //前半に出すか.
+    public bool SecondHalf => secondHalf; //後半に出すか.
+    public float Rate => rate;            //出やすさの倍率.
 
 #if UNITY_EDITOR
     private void OnDrawGizmos()

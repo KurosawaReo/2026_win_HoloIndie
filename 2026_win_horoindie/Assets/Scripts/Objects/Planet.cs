@@ -26,6 +26,7 @@ public class Planet : MonoBehaviour
 	private float haltTime;     //進みを再開する時刻.
 	private float stunPower = 1.0f; //今の怯みの強さ.
 	private bool isPassStun;        //すり抜けを許す怯みか.
+	private readonly SpeedBoost boost = new(); //前進の加速.
 
 	/// <summary>
 	/// 進む速さの倍率(タイトル中などに下げる).
@@ -97,6 +98,14 @@ public class Planet : MonoBehaviour
 	}
 
 	/// <summary>
+	/// 指定の秒数だけ進む速さを上げる(重ねて取ると, 秒数を数え直す).
+	/// </summary>
+	public void Boost(float rate, float time, float rise, float fall)
+	{
+		boost.Start(rate, time, rise, fall);
+	}
+
+	/// <summary>
 	/// 大玉の初期位置から、地面までの距離を測る.
 	/// </summary>
 	private void MeasureGround()
@@ -112,7 +121,7 @@ public class Planet : MonoBehaviour
 	{
 		bool isForward = speed > 0.0f;
 		obstacle.Touch();
-		if (isForward == (speed > 0.0f)) speed = 0.0f;
+		if (isForward == (speed > 0.0f)) speed = 0.0f; //Touchで後退に変わった時は, 消さない.
 	}
 
 	/// <summary>
@@ -121,7 +130,8 @@ public class Planet : MonoBehaviour
 	private void Advance()
 	{
 		float power = IsKnockedBack ? recoverPower / StunScale : recoverPower; //怯み中はゆっくり戻る.
-		float goal = Time.time < haltTime ? 0.0f : moveSpeed * SpeedRate; //停止中は進まない.
+		float rate = SpeedRate * boost.Step(); //停止中も, 効果の時間は進める.
+		float goal = Time.time < haltTime ? 0.0f : moveSpeed * rate; //停止中は進まない.
 		speed = Mathf.MoveTowards(speed, goal, power * Time.deltaTime);
 		float distance = ball.LimitMove(Vector3.forward, speed * Time.deltaTime, out Obstacle obstacle);
 		if (obstacle != null) Stop(obstacle);
@@ -129,7 +139,7 @@ public class Planet : MonoBehaviour
 		float angle = distance / groundRadius * Mathf.Rad2Deg;
 
 		Angle += angle;
-		transform.Rotate(ROLL_AXIS, -angle, Space.World);
+		transform.Rotate(ROLL_AXIS, -angle, Space.World); //大玉が進む代わりに, 惑星を手前へ回す.
 		ball.Roll(distance);
 	}
 }

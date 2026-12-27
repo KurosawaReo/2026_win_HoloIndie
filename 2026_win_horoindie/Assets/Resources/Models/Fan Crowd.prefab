@@ -437,7 +437,7 @@ GameObject:
   - component: {fileID: 9187379869436131562}
   - component: {fileID: 700528306399681461}
   m_Layer: 0
-  m_Name: FanCrowd
+  m_Name: Fan Crowd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

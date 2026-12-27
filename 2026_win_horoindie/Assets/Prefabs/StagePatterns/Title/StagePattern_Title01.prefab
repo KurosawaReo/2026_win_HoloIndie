@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7964050099808341490}
   - component: {fileID: 1603578865537896039}
   m_Layer: 0
-  m_Name: StagePattern_title
+  m_Name: StagePattern_Title01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

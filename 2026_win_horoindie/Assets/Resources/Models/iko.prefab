@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 2125830501158281314}
   - component: {fileID: 7295927436503812107}
   m_Layer: 0
-  m_Name: iko
+  m_Name: Iko
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

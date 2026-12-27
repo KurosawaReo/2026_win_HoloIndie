@@ -13,12 +13,14 @@ public abstract class StageObjectBase : MonoBehaviour
 	[SerializeField] private GameObject model; //空欄なら置いた形のまま.
 
 	protected Collider hitArea;
+	protected Player player; //はじく相手(シーンに直接置いた物は空).
 
 	/// <summary>
-	/// 生成した側から、はじく相手を受け取る(必要な子だけ使う).
+	/// 生成した側から、はじく相手を受け取る(Startより先に呼ばれる).
 	/// </summary>
 	public virtual void Setup(Planet targetPlanet, Player targetPlayer)
 	{
+		player = targetPlayer;
 	}
 
 	/// <summary>
@@ -27,9 +29,9 @@ public abstract class StageObjectBase : MonoBehaviour
 	protected abstract Se HitSe { get; }
 
 	/// <summary>
-	/// 今は効果音を鳴らすか(子で変えられる).
+	/// 効果音を鳴らすか(タイトル中は操作できないので鳴らさない).
 	/// </summary>
-	protected virtual bool CanPlaySe => true;
+	private bool CanPlaySe => player == null || player.CanControl;
 
 	/// <summary>
 	/// 触れただけで反応するか(子で変えられる).
@@ -62,6 +64,14 @@ public abstract class StageObjectBase : MonoBehaviour
 	protected void Hit()
 	{
 		OnHit();
+		PlayHitSe();
+	}
+
+	/// <summary>
+	/// 当たった時の音だけを鳴らす.
+	/// </summary>
+	protected void PlayHitSe()
+	{
 		if (CanPlaySe) SoundManager.PlaySe(HitSe);
 	}
 
@@ -77,7 +87,7 @@ public abstract class StageObjectBase : MonoBehaviour
 	{
 		hitArea = GetComponent<Collider>();
 		if (hitArea == null) hitArea = gameObject.AddComponent<BoxCollider>();
-		hitArea.isTrigger = true;
+		hitArea.isTrigger = true; //物理で押し返さず, 通知と距離の判定にだけ使う.
 	}
 
 	/// <summary>
@@ -93,6 +103,6 @@ public abstract class StageObjectBase : MonoBehaviour
 			placeholder.enabled = false;
 		}
 
-		return Instantiate(model, transform).transform;
+		return Instantiate(model, transform).transform; //当たり判定は仮の形のまま, 見た目だけ差し替える.
 	}
 }

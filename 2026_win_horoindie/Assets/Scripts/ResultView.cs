@@ -7,9 +7,9 @@
 	・見出し(SlideIn) : 色は変えない、各行の見出し画像、少し左から入る。
 	・駆け上がり(CountUp) : 色は変えない、各行の数字、0から増えながら跳ねる。
 	・浮き上がり(Rise) : 色は変えない、キャラ、下から透明な状態で出てくる。
-	・ゆらゆら(Sway) : 色は変えない、キャラ、合計が出るまで小さく左右に傾く。
+	・ゆらゆら(Sway) : 色は変えない、キャラ、合計が出るまで足元を軸に小さく傾く。
 	・呼吸(Breath) : 色は変えない、キャラ、合計が出るまでゆっくり伸び縮みする。
-	・大ジャンプ(Hop) : 色は変えない、キャラ、合計が出た後に跳ねて着地でつぶれる。
+	・大ジャンプ(Hop) : 色は変えない、キャラ、合計が出た後にゆったり跳ねて、着地でふんわりつぶれる。
 */
 using System;
 using System.Collections;
@@ -24,7 +24,7 @@ using UnityEngine.UI;
 /// </summary>
 public class ResultView : MonoBehaviour
 {
-	private const float HAPPY_RATE = 2.5f;       //喜ぶジャンプの大きさ.
+	private const float HAPPY_RATE = 2.2f;       //喜ぶジャンプの大きさ.
 	private const float SWAY_STOP_SPEED = 4.0f; //ゆらゆらを止める速さ.
 
 	/// <summary>
@@ -58,8 +58,9 @@ public class ResultView : MonoBehaviour
 	[SerializeField] private float jumpDelay = 0.1f;     //次の数字が跳ねるまでのずれ.
 	[SerializeField] private float hopHeight = 30.0f;    //キャラが跳ねる高さ.
 	[SerializeField, Min(0)] private float squashRate = 0.2f; //着地でつぶれる強さ(0ならつぶれない).
-	[SerializeField] private float swayAngle = 4.0f;     //ゆらゆら傾く角度.
-	[SerializeField] private float swaySpeed = 2.0f;     //ゆらゆらと呼吸の速さ.
+	[SerializeField] private float leanAngle = 1.5f;     //ゆらゆら傾く角度.
+	[SerializeField] private float idleSpeed = 1.6f;     //ゆらゆらと呼吸の速さ.
+	[SerializeField] private float happySpeed = 3.2f;    //喜んで跳ねる速さ.
 	[SerializeField] private float breathRate = 0.02f;   //呼吸で伸び縮みする割合.
 
 	private CanvasGroup panelGroup;  //画面全体の透明度.
@@ -256,20 +257,27 @@ public class ResultView : MonoBehaviour
 	/// </summary>
 	private void MoveCharacter()
 	{
-		float height = isHappy ? Mathf.Abs(Mathf.Sin((Time.time - happyTime) * 4.0f)) : 0.0f; //0が着地.
-		float squash = isHappy ? Mathf.Max(0.0f, 0.3f - height) * squashRate : 0.0f;
-
+		float height = isHappy ? Mathf.Abs(Mathf.Sin((Time.time - happyTime) * happySpeed)) : 0.0f; //0が着地.
 		swayRate = Mathf.MoveTowards(swayRate, isHappy ? 0.0f : 1.0f, SWAY_STOP_SPEED * Time.deltaTime);
-		float wave = Time.time * swaySpeed;
-		float tilt = Mathf.Sin(wave) * swayAngle * swayRate;
+		float wave = Time.time * idleSpeed;
+		float tilt = Mathf.Sin(wave) * leanAngle * swayRate;
+		float ground = (1.0f - height) * (1.0f - height); //着地に近いほど, なめらかに増える.
+		float squash = ground * squashRate * 0.2f * (1.0f - swayRate); //喜び始めは, 少しずつ効かせる.
 		float stretch = squash - Mathf.Sin(wave * 2.0f) * breathRate * swayRate; //正なら横に広く, 縦に低く.
 
 		float hop = height * hopHeight * HAPPY_RATE;
 		float sink = (1.0f - characterRate) * characterRise; //登場前は下にずらす.
 
-		character.anchoredPosition = characterPosition + Vector2.up * (hop - sink);
-		character.localRotation = characterRotation * Quaternion.Euler(0.0f, 0.0f, tilt);
-		character.localScale = Vector3.Scale(characterScale, new Vector3(1.0f + stretch, 1.0f - stretch, 1.0f)); //元の大きさを基準に伸び縮み.
+		Quaternion rotation = characterRotation * Quaternion.Euler(0.0f, 0.0f, tilt);
+		Vector3 scale = Vector3.Scale(characterScale, new Vector3(1.0f + stretch, 1.0f - stretch, 1.0f)); //元の大きさを基準に伸び縮み.
+
+		//足元の位置がずれないように, 傾きと伸び縮みの分を戻す.
+		Vector3 foot = new Vector3(0.0f, character.rect.yMin, 0.0f);
+		Vector2 footFix = characterRotation * Vector3.Scale(characterScale, foot) - rotation * Vector3.Scale(scale, foot);
+
+		character.anchoredPosition = characterPosition + footFix + Vector2.up * (hop - sink);
+		character.localRotation = rotation;
+		character.localScale = scale;
 	}
 
 }
