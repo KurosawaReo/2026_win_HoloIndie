@@ -9,6 +9,8 @@
 */
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 /// <summary>
 /// プレイヤークラス.
@@ -22,6 +24,7 @@ public class Player : MonoBehaviour
 	[SerializeField] private float sideSpeed = 8.0f; //左右の速さ.
 	[SerializeField, Min(0.01f)] private float accelTime = 0.06f; //最高速になるまでの秒数.
 	[SerializeField, Min(0.01f)] private float brakeTime = 0.12f; //離してから止まるまでの秒数.
+	[SerializeField, Min(0.01f)] private float slowRange = 0.05f; //指の手前で減速する幅(画面幅との割合).
 	[SerializeField] private float moveRange = 4.0f; //初期位置から左右に動ける幅.
 	[SerializeField] private float tiltAngle = 30.0f;  //左右移動中に傾ける角度.
 	[SerializeField] private float turnSpeed = 180.0f; //向きが変わる速さ(度/秒).
@@ -69,6 +72,16 @@ public class Player : MonoBehaviour
 	/// 跳ねて浮いている間か.
 	/// </summary>
 	private bool IsJumping => jumpElapsed < jumpDuration;
+
+	private void OnEnable()
+	{
+		EnhancedTouchSupport.Enable(); //指の状態を読めるようにする.
+	}
+
+	private void OnDisable()
+	{
+		EnhancedTouchSupport.Disable();
+	}
 
 	private void Start()
 	{
@@ -218,6 +231,30 @@ public class Player : MonoBehaviour
 	{
 		if (!CanControl || IsJumping) return 0.0f;
 
+		float touch = TouchSide();
+		if (touch != 0.0f) return touch;
+
 		return moveAction.ReadValue<Vector2>().x; //上下は使わない(スティックは倒し具合も反映).
+	}
+
+	/// <summary>
+	/// 押している指がある方向を返す(左:-1, 右:1, 近いほど弱く, 触れていなければ0).
+	/// </summary>
+	private float TouchSide()
+	{
+		float side = 0.0f;
+		double newest = double.MinValue;
+		float playerX = Camera.main.WorldToScreenPoint(transform.position).x; //画面上のプレイヤーの位置.
+
+		//後から触れた指を優先して, 切り返しやすくする.
+		foreach (Touch touch in Touch.activeTouches)
+		{
+			if (touch.ended || touch.startTime <= newest) continue;
+
+			newest = touch.startTime;
+			side = Mathf.Clamp((touch.screenPosition.x - playerX) / (Screen.width * slowRange), -1.0f, 1.0f);
+		}
+
+		return side;
 	}
 }

@@ -18,17 +18,18 @@ public class ResultManager : MonoBehaviour
 
 	[Header("- param -")]
 	[SerializeField] private string titleScene = "GameScene"; //タイトルがあるシーン名.
-
+	
 	private void Start()
-	{
-		backButton.onClick.AddListener(OnClickTitle);
-		SoundManager.PlayBgm(Bgm.Result);
-	}
+    {
+        backButton.onClick.AddListener(OnClickTitle);
+        SoundManager.PlayBgm(Bgm.Result);
+        RankingManager.Add(ScoreManager.Score); //今回の点数を記録する.
+    }
 
-	/// <summary>
-	/// ボタンを押した時の処理.
-	/// </summary>
-	private void OnClickTitle()
+    /// <summary>
+    /// ボタンを押した時の処理.
+    /// </summary>
+    private void OnClickTitle()
 	{
 		backButton.onClick.RemoveListener(OnClickTitle); //連打対策.
 		SoundManager.PlaySe(Se.Back);
