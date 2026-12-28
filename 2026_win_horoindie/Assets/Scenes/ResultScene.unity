@@ -719,6 +719,7 @@ MonoBehaviour:
   - label: {fileID: 1311396237}
     score: {fileID: 855789931}
   backButton: {fileID: 1904466288}
+  videoWaiter: {fileID: 1029568355}
   startDelay: 0.5
   startScale: 0.9
   characterTime: 0.6
@@ -904,6 +905,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1029568353}
   - component: {fileID: 1029568354}
+  - component: {fileID: 1029568355}
   m_Layer: 0
   m_Name: VideoPlayer
   m_TagString: Untagged
@@ -944,13 +946,13 @@ VideoPlayer:
   m_TargetMaterialProperty: <noninit>
   m_RenderMode: 0
   m_AspectRatio: 4
-  m_DataSource: 0
+  m_DataSource: 1
   m_TimeUpdateMode: 2
   m_PlaybackSpeed: 1
   m_AudioOutputMode: 0
   m_TargetAudioSources: []
   m_DirectAudioVolumes: []
-  m_Url: 
+  m_Url: https://kurosawareo.github.io/2026_win_HoloIndie/result_back_movie.mp4
   m_EnabledAudioTracks: 
   m_DirectAudioMutes: 
   m_ControlledAudioTrackCount: 0
@@ -960,6 +962,19 @@ VideoPlayer:
   m_WaitForFirstFrame: 1
   m_FrameReadyEventEnabled: 0
   m_VideoShaders: []
+--- !u!114 &1029568355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1029568352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d8c7992629916a4882b640ceb8c28f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VideoLoadWaiter
+  timeout: 10
 --- !u!1 &1160817773
 GameObject:
   m_ObjectHideFlags: 0
@@ -1024,6 +1039,7 @@ MonoBehaviour:
   fadeTime: 1
   isFadeInOnStart: 1
   fadeInTime: 0.6
+  videoWaiter: {fileID: 0}
 --- !u!1 &1311396235
 GameObject:
   m_ObjectHideFlags: 0
