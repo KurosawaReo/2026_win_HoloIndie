@@ -114,11 +114,14 @@ public class GameManager : MonoBehaviour
 	private IEnumerator RushCamera()
 	{
 		Transform mainCamera = Camera.main.transform;
+		bool hasSky = planet.TryGetComponent(out SkyRoll sky); //空が速く回って見えないようにする相手.
 
 		for (float time = 0.0f; ; time += Time.deltaTime)
 		{
 			float speed = cameraSpeed * Mathf.SmoothStep(0.0f, 1.0f, time / cameraAccelTime);
-			mainCamera.RotateAround(planet.transform.position, Planet.ROLL_AXIS, speed * Time.deltaTime);
+			float angle = speed * Time.deltaTime;
+			mainCamera.RotateAround(planet.transform.position, Planet.ROLL_AXIS, angle);
+			if (hasSky) sky.AddCameraAngle(angle);
 			yield return null;
 		}
 	}

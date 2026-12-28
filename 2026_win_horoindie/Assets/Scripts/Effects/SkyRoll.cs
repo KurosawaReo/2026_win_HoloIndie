@@ -17,6 +17,7 @@ public class SkyRoll : MonoBehaviour
 
 	private Planet planet;
 	private Material sky; //元のファイルを書き換えないための複製.
+	private float cameraAngle; //カメラが惑星に沿って回った角度.
 
 	private void Start()
 	{
@@ -25,9 +26,19 @@ public class SkyRoll : MonoBehaviour
 		RenderSettings.skybox = sky;
 	}
 
+	/// <summary>
+	/// カメラが惑星に沿って回った分を受け取る.
+	/// </summary>
+	public void AddCameraAngle(float angle)
+	{
+		cameraAngle += angle;
+	}
+
 	private void LateUpdate()
 	{
-		sky.SetFloat(ROLL_NAME, Mathf.Repeat(planet.Angle * rollRate, 360.0f));
+		//カメラの回転を打ち消して, 固定したカメラの前を惑星が回った時と同じ見え方にする.
+		float roll = (planet.Angle + cameraAngle) * rollRate - cameraAngle;
+		sky.SetFloat(ROLL_NAME, Mathf.Repeat(roll, 360.0f));
 	}
 
 	private void OnDestroy()
