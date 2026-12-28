@@ -133,6 +133,13 @@ MonoBehaviour:
   twinkleTint: {r: 1, g: 0.54905653, b: 0.9572248, a: 1}
   twinkleSize: 4
   twinkleTime: 0.35
+  coinPrefab: {fileID: 7842003881521394585, guid: 1c6fb9703fc59f045a9f57dbe4b41930, type: 3}
+  coinCount: 10
+  coinAhead: {x: 6, y: 12}
+  coinSide: 4
+  coinHeight: 0.5
+  coinJump: 5
+  coinTime: 1.5
 --- !u!1001 &525040346286787225
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -337,7 +337,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: cc177693450f56a408b44d467a20ed08, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 15.04
+      value: 15.9800005
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: cc177693450f56a408b44d467a20ed08, type: 3}
       propertyPath: m_LocalRotation.w
@@ -371,6 +371,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Obst_Fan
       objectReference: {fileID: 0}
+    - target: {fileID: 7208194433593329278, guid: cc177693450f56a408b44d467a20ed08, type: 3}
+      propertyPath: coinPrefab
+      value: 
+      objectReference: {fileID: 7842003881521394585, guid: 1c6fb9703fc59f045a9f57dbe4b41930, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -473,7 +477,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: cc177693450f56a408b44d467a20ed08, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 24.71
+      value: 25.65
       objectReference: {fileID: 0}
     - target: {fileID: 34692574023866781, guid: cc177693450f56a408b44d467a20ed08, type: 3}
       propertyPath: m_LocalRotation.w
@@ -507,6 +511,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Obst_Fan (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 7208194433593329278, guid: cc177693450f56a408b44d467a20ed08, type: 3}
+      propertyPath: coinPrefab
+      value: 
+      objectReference: {fileID: 7842003881521394585, guid: 1c6fb9703fc59f045a9f57dbe4b41930, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

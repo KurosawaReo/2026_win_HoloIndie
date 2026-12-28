@@ -1,11 +1,12 @@
 /*
 	- Fans.cs -
-	惑星に沿って手前へ迫ってくる障害物。当たると跳ね上げるが、マイクの効果中は奥へふっとんで得点になる。
+	惑星に沿って手前へ迫ってくる障害物。当たると跳ね上げるが、マイクの効果中はコインをばらまいて奥へふっとぶ。
 
 	【構成パーツ】
 	・ふっとび(Fly) : 色は変えない、ファン、惑星の丸みに関係なく空間の奥へ、左右どちらかに少しそれて飛ぶ。
 	・きりもみ(Spin) : 色は変えない、ファン、体の中心を軸に回りながら飛ぶ。
 	・縮み消え(Shrink) : 色は変えない、ファン、飛びながら小さくなって消える。
+	・ばらまき(Drop) : 色はコインのまま、飛ばされたファン、コインが跳ねながら前方に落ちる。
 	・きらめき(Twinkle) : 紫、ファンが消えた場所、一瞬だけ星形に光る。
 */
 using UnityEngine;
@@ -25,7 +26,6 @@ public class Fans : Obstacle
 	[SerializeField, Min(0.1f)] private float jumpTime = 0.7f; //着地するまでの秒数.
 
 	[Header("- blow -\nマイク中にふっとぶ時")]
-	[SerializeField, Min(0)] private int blowScore = 100;    //ふっとばした時の得点(0なら増えない).
 	[SerializeField, Min(0)] private float blowSpeed = 60.0f; //奥へ飛ぶ速さ.
 	[SerializeField, Min(0.1f)] private float blowTime = 0.6f; //消えるまでの秒数.
 	[SerializeField, Min(0)] private float blowSide = 10.0f;   //横にそれる速さの最大.
@@ -34,7 +34,17 @@ public class Fans : Obstacle
 	[SerializeField, Min(0)] private float twinkleSize = 4.0f;    //光の大きさ.
 	[SerializeField, Min(0.05f)] private float twinkleTime = 0.35f; //光っている秒数.
 
+	[Header("- coin -\nふっとぶ時にばらまく")]
+	[SerializeField] private Coin coinPrefab;                    //空欄ならばらまかない.
+	[SerializeField, Min(0)] private int coinCount = 10;         //出る枚数.
+	[SerializeField] private Vector2 coinAhead = new(8.0f, 20.0f); //着地する時の, 大玉より前の距離(最小, 最大).
+	[SerializeField, Min(0)] private float coinSide = 4.0f;      //中央から左右に広がる幅.
+	[SerializeField] private float coinHeight = 0.5f;            //着地した時の地面からの高さ.
+	[SerializeField, Min(0)] private float coinJump = 6.0f;      //最初に跳ねる高さ.
+	[SerializeField, Min(0.1f)] private float coinTime = 0.9f;   //落ち着くまでの秒数.
+
 	private Ball ball; //ぶつかる相手.
+	private PatternSpawner spawner; //出したコインを片付ける相手.
 	private bool isRunning; //走り出したか.
 	private bool isBlown;   //ふっとんでいるか.
 	private float blowElapsed; //ふっとんでからの秒数.
@@ -44,6 +54,7 @@ public class Fans : Obstacle
 	private Quaternion blowRotation; //ふっとぶ前の向き.
 	private Vector3 blowVelocity; //飛ぶ速さと向き.
 	private Vector3 spinAxis;     //回る軸.
+	private float spinSpeed;      //1体ごとの, 1秒に回る角度.
 
 	public override bool IsPassable => planet != null && planet.IsPassing;
 
@@ -60,6 +71,7 @@ public class Fans : Obstacle
 	{
 		base.Setup(targetPlanet, targetPlayer);
 		ball = FindAnyObjectByType<Ball>(); //Prefabからはシーンの大玉を登録できないので, ここで探す.
+		spawner = FindAnyObjectByType<PatternSpawner>();
 	}
 
 	private void Update()
@@ -76,7 +88,7 @@ public class Fans : Obstacle
 	}
 
 	/// <summary>
-	/// マイクの効果中なら, 減点も怯みもなしで, 得点になって奥へふっとぶ.
+	/// マイクの効果中なら, 減点も怯みもなしで, コインをばらまいて奥へふっとぶ.
 	/// </summary>
 	public override bool TryBlowAway()
 	{
@@ -86,12 +98,47 @@ public class Fans : Obstacle
 		isBlown = true;
 		enabled = true; //走り終えて止めた後でも, 飛べるようにする.
 		hitArea.enabled = false; //飛んでいる間は, 何にも当たらない.
+		DropCoins(); //惑星から外す前の位置を使う.
 		transform.SetParent(null); //惑星の回転から外す(見た目の位置と大きさは変わらない).
 		blowScale = transform.localScale; //外した後の大きさを基準にする.
 		SetupBlow();
-		if (blowScore > 0) ScoreManager.Add(blowScore);
 		PlayHitSe();
 		return true;
+	}
+
+	/// <summary>
+	/// 足元から, 前方へコインをばらまく.
+	/// </summary>
+	private void DropCoins()
+	{
+		if (coinPrefab == null)
+		{
+			Debug.LogWarning($"{name}: Coin Prefabが空欄のため, コインを出せません.", this);
+			return;
+		}
+
+		if (planet == null || spawner == null) return;
+
+		Vector3 center = planet.transform.position;
+		Vector3 offset = Vector3.ProjectOnPlane(transform.position - center, Planet.ROLL_AXIS);
+		float radius = offset.magnitude; //足元を地面の半径にする.
+		Vector3 start = transform.position + offset.normalized * 1.5f; //足元から体の高さだけ上.
+		offset = Vector3.ProjectOnPlane(start - center, Planet.ROLL_AXIS);
+		float startAngle = Vector3.SignedAngle(Vector3.up, offset, Planet.ROLL_AXIS);
+		Quaternion rotation = Quaternion.AngleAxis(startAngle, Planet.ROLL_AXIS) * coinPrefab.transform.rotation;
+
+		for (int i = 0; i < coinCount; i++)
+		{
+			Coin coin = Instantiate(coinPrefab, start, rotation);
+			coin.transform.SetParent(planet.transform); //大きさを変えずに, 惑星と一緒に回す.
+			coin.Setup(planet, player);
+
+			float angle = Random.Range(coinAhead.x, coinAhead.y) / radius * Mathf.Rad2Deg;
+			float side = center.x + Random.Range(-coinSide, coinSide) - start.x;
+			float jump = coinJump * Random.Range(0.6f, 1.0f); //高さをずらして, 散らばって見せる.
+			coin.gameObject.AddComponent<CoinDrop>().Setup(planet, angle, side, radius + coinHeight - offset.magnitude, jump, coinTime);
+			spawner.AddDrop(coin.gameObject);
+		}
 	}
 
 	/// <summary>
@@ -106,7 +153,8 @@ public class Fans : Obstacle
 
 		float side = Random.value < 0.5f ? -1.0f : 1.0f;
 		blowVelocity = Vector3.forward * blowSpeed + Vector3.right * (side * blowSide * Random.Range(0.4f, 1.0f)); //必ず少しはそれる.
-		spinAxis = new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f), -side).normalized; //それる方へ転がるように回す.
+		spinAxis = Random.onUnitSphere; //飛ぶ向きと関係なく, 回る向きを毎回変える.
+		spinSpeed = blowSpin * Random.Range(0.7f, 1.3f);
 	}
 
 	/// <summary>
@@ -117,7 +165,7 @@ public class Fans : Obstacle
 		blowElapsed += Time.deltaTime;
 		blowCenter += blowVelocity * Time.deltaTime;
 		float shrink = Mathf.Clamp01(1.0f - blowElapsed / blowTime);
-		Quaternion spin = Quaternion.AngleAxis(blowSpin * blowElapsed, spinAxis);
+		Quaternion spin = Quaternion.AngleAxis(spinSpeed * blowElapsed, spinAxis);
 
 		//足元ではなく, 体の中心を軸に回しながら縮める.
 		transform.SetPositionAndRotation(blowCenter + spin * centerOffset * shrink, spin * blowRotation);

@@ -20,6 +20,8 @@ public class Planet : MonoBehaviour
 	[SerializeField] private float recoverPower = 40.0f; //元の速さに戻る勢い.
 	[SerializeField, Min(0.1f)] private float stunScale = 1.3f; //怯み全体の長さの倍率.
 
+	private const float PREDICT_STEP = 0.05f; //到着の予想で進める秒数.
+
 	private float groundRadius; //回転の中心から地面までの距離.
 	private float speed;        //今の速さ(マイナスは後退).
 	private float recoverTime;  //立ち直る時刻.
@@ -57,6 +59,24 @@ public class Planet : MonoBehaviour
 	/// 通常の速さで, 1秒に回る角度.
 	/// </summary>
 	public float AngularSpeed => moveSpeed / groundRadius * Mathf.Rad2Deg;
+
+	/// <summary>
+	/// 指定の角度だけ進むのにかかる秒数を, 今の加速も含めて予想する(怯みは含まない).
+	/// </summary>
+	public float SecondsToRotate(float angle)
+	{
+		float seconds = 0.0f;
+		while (angle > 0.0f)
+		{
+			float step = AngularSpeed * boost.RateAfter(seconds) * PREDICT_STEP;
+			if (step >= angle) return seconds + PREDICT_STEP * angle / step;
+
+			angle -= step;
+			seconds += PREDICT_STEP;
+		}
+
+		return seconds;
+	}
 
 	private void Start()
 	{

@@ -26,6 +26,17 @@ public class SpeedBoost
 	public float Level => level;
 
 	/// <summary>
+	/// 指定の秒数後の倍率を予想する(途中で取り直さない場合).
+	/// </summary>
+	public float RateAfter(float delay)
+	{
+		float rising = Mathf.Clamp(endTime - Time.time, 0.0f, delay); //上がり続ける秒数.
+		float futureLevel = Mathf.Min(1.0f, level + rising / riseTime);
+		futureLevel = Mathf.Max(0.0f, futureLevel - (delay - rising) / fallTime);
+		return ToRate(futureLevel);
+	}
+
+	/// <summary>
 	/// 加速を始める(効果中なら, 今の速さから続ける).
 	/// </summary>
 	public void Start(float rate, float duration, float rise, float fall)
@@ -43,6 +54,14 @@ public class SpeedBoost
 	{
 		bool isRising = Time.time < endTime;
 		level = Mathf.MoveTowards(level, isRising ? 1.0f : 0.0f, Time.deltaTime / (isRising ? riseTime : fallTime));
-		return Mathf.Lerp(1.0f, maxRate, Mathf.SmoothStep(0.0f, 1.0f, level)); //変わり始めと終わりを, なめらかにする.
+		return ToRate(level);
+	}
+
+	/// <summary>
+	/// 効き具合を倍率にする(変わり始めと終わりは, なめらか).
+	/// </summary>
+	private float ToRate(float value)
+	{
+		return Mathf.Lerp(1.0f, maxRate, Mathf.SmoothStep(0.0f, 1.0f, value));
 	}
 }

@@ -35,8 +35,9 @@ public class PatternSpawner : MonoBehaviour
     [SerializeField] private float spawnAngle = 90f;
     [Tooltip("通り過ぎて消すまでの角度")]
     [SerializeField] private float removeAngle = 90f;
-    [Tooltip("終了の何秒前を, 出すかどうかの期限にするか")]
-    [SerializeField] private float passMargin = 0.5f;
+
+    [Tooltip("終了の何秒前までに、全部が大玉を通過するか")]
+    [SerializeField] private float passMargin = 0f;
 
     [Tooltip("タイトル中に回る速さの倍率")]
     [SerializeField] private float titleSpeedRate = 0.5f;
@@ -47,7 +48,8 @@ public class PatternSpawner : MonoBehaviour
     private float passLimit = float.PositiveInfinity; //通過し終える期限の時刻.
     private float halfTime = float.PositiveInfinity; //後半が始まる時刻(本編の開始前は, ずっと前半).
     private int spawnCount;  //今までに出した数.
-    private float shortestAngle; //一番短いパターンが使う角度.
+    private PatternGizmo pending; //抽選済みで, まだ出していない物.
+    private readonly List<GameObject> drops = new(); //パターン以外で出た物.
 
     //パターンごとの, 最後に出した順番.
     private readonly Dictionary<PatternGizmo, int> lastSpawned = new();
@@ -90,18 +92,12 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// 終了までの秒数を受け取り, 出すのをやめる期限を決める.
+    /// 終了までの秒数を受け取り, 前半後半の区切りと, 通過の期限を決める.
     /// </summary>
     public void SetEndTime(float seconds)
     {
         halfTime = Time.time + seconds * 0.5f; //本編の真ん中で区切る.
         passLimit = Time.time + seconds - passMargin;
-
-        shortestAngle = float.PositiveInfinity;
-        foreach (PatternGizmo pattern in patterns)
-        {
-            if (pattern.Rate > 0f) shortestAngle = Mathf.Min(shortestAngle, LengthAngle(pattern));
-        }
     }
 
     /// <summary>
@@ -113,6 +109,14 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
+    /// パターン以外で出た物を, まとめて消せるように預かる.
+    /// </summary>
+    public void AddDrop(GameObject target)
+    {
+        drops.Add(target);
+    }
+
+    /// <summary>
     /// 出ている物を, 当たらないようにしてから縮めて消す.
     /// </summary>
     public IEnumerator ShrinkAll(float duration)
@@ -120,19 +124,25 @@ public class PatternSpawner : MonoBehaviour
         List<(Transform target, Vector3 scale)> targets = new();
 
         //先に取り出して, 縮めている間に出た物は残す.
+        List<GameObject> items = new(drops);
+        drops.Clear();
         while (spawned.Count > 0)
         {
-            foreach (GameObject item in spawned.Dequeue().objects)
+            items.AddRange(spawned.Dequeue().objects);
+        }
+
+        foreach (GameObject item in items)
+        {
+            if (item == null) continue;
+
+            if (item.TryGetComponent(out CoinDrop drop)) drop.enabled = false; //着地で判定が戻らないようにする.
+
+            foreach (Collider hitArea in item.GetComponentsInChildren<Collider>())
             {
-                if (item == null) continue;
-
-                foreach (Collider hitArea in item.GetComponentsInChildren<Collider>())
-                {
-                    hitArea.enabled = false;
-                }
-
-                targets.Add((item.transform, item.transform.localScale));
+                hitArea.enabled = false;
             }
+
+            targets.Add((item.transform, item.transform.localScale));
         }
 
         for (float time = 0f; time < duration; time += Time.deltaTime)
@@ -161,13 +171,23 @@ public class PatternSpawner : MonoBehaviour
 
         while (nextAngle - planet.Angle <= spawnAngle)
         {
-            PatternGizmo pattern = Pick(Array.FindAll(targets, CanSpawn));
+            PatternGizmo pattern = pending != null ? pending : Pick(Array.FindAll(targets, CanSpawn));
 
             if (pattern == null)
             {
                 nextAngle = planet.Angle + spawnAngle; //後で出る物が, 手前に急に現れないようにする.
                 return;
             }
+
+            //選び直すと短い物が有利になるので, 同じ物で待つ(加速すれば間に合うことがある).
+            if (!CanPass(pattern))
+            {
+                pending = pattern;
+                nextAngle = planet.Angle + spawnAngle;
+                return;
+            }
+
+            pending = null;
 
             Spawn(pattern);
         }
@@ -211,7 +231,6 @@ public class PatternSpawner : MonoBehaviour
     /// </summary>
     private bool CanSpawn(PatternGizmo pattern)
     {
-        if (!CanPass()) return false;
         if (!isGame) return true;
         if (pattern.Rate <= 0f) return false;
 
@@ -219,20 +238,19 @@ public class PatternSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// 一番短いパターンなら, 期限までに大玉を通過できるか.
-    /// 長さで有利不利が出ないように, 全パターンで同じ基準にする(通りきれない分は終了時に消える).
+    /// 今出すと, 期限までに終わりが大玉を通過するか.
     /// </summary>
-    private bool CanPass()
+    private bool CanPass(PatternGizmo pattern)
     {
-        return ArrivalTime(nextAngle + shortestAngle) <= passLimit;
+        return ArrivalTime(nextAngle + LengthAngle(pattern)) <= passLimit;
     }
 
     /// <summary>
-    /// 指定の角度が大玉に届く時刻を予想する(怯んで止まった分は含まない).
+    /// 指定の角度が大玉に届く時刻を予想する.
     /// </summary>
     private float ArrivalTime(float angle)
     {
-        return Time.time + (angle - planet.Angle) / planet.AngularSpeed;
+        return Time.time + planet.SecondsToRotate(angle - planet.Angle);
     }
 
     /// <summary>

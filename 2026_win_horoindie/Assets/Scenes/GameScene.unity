@@ -994,7 +994,7 @@ MonoBehaviour:
   startAngle: 20
   spawnAngle: 90
   removeAngle: 90
-  passMargin: 0.5
+  passMargin: 0
   titleSpeedRate: 0.5
 --- !u!1 &888722387
 GameObject:

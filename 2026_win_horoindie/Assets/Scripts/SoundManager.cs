@@ -100,6 +100,19 @@ public class SoundManager : MonoBehaviour
 		DontDestroyOnLoad(gameObject); //シーンを移っても残す.
 		bgmSource = CreateSource(bgmVolume);
 		seSource = CreateSource(seVolume);
+		LoadBgm();
+	}
+
+	/// <summary>
+	/// 流す瞬間に固まらないように, 全部の曲を先に読み込んでおく.
+	/// </summary>
+	private void LoadBgm()
+	{
+		foreach (Bgm bgm in System.Enum.GetValues(typeof(Bgm)))
+		{
+			AudioClip clip = GetBgm(bgm).clip;
+			if (clip != null) clip.LoadAudioData();
+		}
 	}
 
 	/// <summary>
@@ -136,6 +149,17 @@ public class SoundManager : MonoBehaviour
 		Instance.bgmSource.clip = clip;
 		Instance.bgmSource.loop = isLoop;
 		Instance.bgmSource.Play();
+	}
+
+	/// <summary>
+	/// 流れているBGMを, 元の音量に対する割合にする(次に流す時は元に戻る).
+	/// </summary>
+	public static void SetBgmRate(float rate)
+	{
+		if (Instance == null) return;
+
+		Instance.ApplyBgmVolume();
+		Instance.bgmSource.volume *= Mathf.Clamp01(rate);
 	}
 
 	/// <summary>

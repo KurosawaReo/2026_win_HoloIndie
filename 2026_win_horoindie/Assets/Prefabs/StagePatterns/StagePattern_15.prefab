@@ -53,7 +53,7 @@ MonoBehaviour:
   length: 8
   firstHalf: 1
   secondHalf: 1
-  rate: 1
+  rate: 2
 --- !u!1001 &1549910529996354446
 PrefabInstance:
   m_ObjectHideFlags: 0

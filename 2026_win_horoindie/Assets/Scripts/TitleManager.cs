@@ -67,7 +67,7 @@ public class TitleManager : MonoBehaviour
     }
 
     /// <summary>
-    /// パネルを消しながら、カメラをゲーム中の位置へ動かして加速する.
+    /// パネルとBGMを消しながら、カメラをゲーム中の位置へ動かして加速する.
     /// </summary>
     private IEnumerator StartGame()
     {
@@ -78,6 +78,7 @@ public class TitleManager : MonoBehaviour
                 Vector3.Lerp(titleCameraPoint.position, playPosition, rate),
                 Quaternion.Slerp(titleCameraPoint.rotation, playRotation, rate));
             titlePanel.alpha = 1f - rate;
+            SoundManager.SetBgmRate(1f - rate);
             spawner.SpeedUp(rate); //カメラの到着で元の速さになる.
             yield return null;
         }
