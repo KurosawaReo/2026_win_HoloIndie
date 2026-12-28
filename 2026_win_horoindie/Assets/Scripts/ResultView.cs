@@ -41,7 +41,6 @@ public class ResultView : MonoBehaviour
 	[SerializeField] private RectTransform character; //可愛く動くキャラ.
 	[SerializeField] private Row[] rows;              //スコア, ペナルティ, ごうけいの順.
 	[SerializeField] private Button backButton;       //最後に出るボタン.
-	[SerializeField] private VideoLoadWaiter videoWaiter; //演出の前に待つ動画(空欄なら待たない).
 
 	[Header("- param -")]
 	[SerializeField] private float startDelay = 0.5f;    //画面が明けるのを待つ秒数.
@@ -74,7 +73,6 @@ public class ResultView : MonoBehaviour
 	private float happyTime;        //喜び始めた時刻.
 	private bool isHappy;           //合計が出て喜んでいるか.
 	private bool isSkipped;         //演出を飛ばすか.
-	private bool isStarted;         //読み込み待ちが終わったか.
 	private InputAction submitAction; //決定ボタン(キーとコントローラ).
 	private InputAction clickAction;  //クリックとタッチ.
 
@@ -106,7 +104,7 @@ public class ResultView : MonoBehaviour
 
 	private void Update()
 	{
-		if (isStarted && (submitAction.WasPressedThisFrame() || clickAction.WasPressedThisFrame())) isSkipped = true;
+		if (submitAction.WasPressedThisFrame() || clickAction.WasPressedThisFrame()) isSkipped = true;
 
 		MoveCharacter();
 	}
@@ -119,8 +117,6 @@ public class ResultView : MonoBehaviour
 		int[] points = { ScoreManager.Earned, ScoreManager.Penalty, ScoreManager.Score };
 		int count = Mathf.Min(rows.Length, points.Length);
 
-		if (videoWaiter != null) yield return videoWaiter.Wait();
-		isStarted = true;
 		yield return Wait(startDelay);
 		StartCoroutine(AppearCharacter()); //画面と同時に出す.
 		yield return Appear(panel, panelGroup, panelScale);

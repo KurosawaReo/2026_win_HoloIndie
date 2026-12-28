@@ -16,7 +16,6 @@ public class TransitionFade : TransitionEffect
 	[SerializeField] private float fadeTime = 1.0f;         //覆いきるまでの秒数.
 	[SerializeField] private bool isFadeInOnStart = true;    //シーンの始めに明けるか.
 	[SerializeField] private float fadeInTime = 0.6f;       //明けきるまでの秒数.
-	[SerializeField] private VideoLoadWaiter videoWaiter;    //明ける前に待つ動画(空欄なら待たない).
 
 	private IEnumerator Start()
 	{
@@ -24,7 +23,6 @@ public class TransitionFade : TransitionEffect
 
 		CanvasGroup group = CreateScreen();
 		group.alpha = 1.0f;
-		if (videoWaiter != null) yield return videoWaiter.Wait();
 		yield return null; //読み込み直後の時間の飛びを避ける.
 		yield return Fade(group, 1.0f, 0.0f, fadeInTime);
 		Destroy(group.gameObject);
